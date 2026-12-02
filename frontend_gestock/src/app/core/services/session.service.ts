@@ -45,7 +45,7 @@ interface RespuestaLogin {
 export class SessionService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly baseUrl = environment.apiUrl;
+  private readonly baseUrl = environment.authApiUrl;
   private readonly authConfig = environment.auth;
 
   private readonly _usuario = signal<UsuarioSesion | null>(this.leerUsuarioPersistido());
@@ -66,10 +66,10 @@ export class SessionService {
   }
 
   /**
-   * Autenticación. Con `useMockApi` activo valida contra la semilla local;
+   * Autenticación. Con `useMockAuth` activo valida contra la semilla local;
    * en producción siempre va contra el servidor.
    */  login(email: string, password: string): Observable<UsuarioSesion> {
-    if (environment.useMockApi) {
+    if (environment.useMockAuth) {
       // `defer` es obligatorio, no cosmético: escribir
       // `of(this.loginDemo(...))` evaluaría el argumento ANTES de construir
       // el Observable, con lo que `loginDemo` lanzaría la excepción de forma
@@ -149,22 +149,24 @@ export class SessionService {
   logout(options: { navegar?: boolean } = {}): void {
     const { navegar = true } = options;
 
-    const revocar = environment.useMockApi
+    const refresh = this.getRefreshToken();
+    const revocar = environment.useMockAuth || !refresh
       ? of(null)
-      : this.http.post(`${this.baseUrl}/auth/logout`, {}).pipe(catchError(() => of(null)));
+      : this.http.post(`${this.baseUrl}/auth/logout`, {}, {
+          headers: { [this.authConfig.refreshHeaderName]: refresh },
+        }).pipe(catchError(() => of(null)));
 
-    revocar.subscribe(() => {
-      this.limpiar();
-      if (navegar) {
-        void this.router.navigate(['/auth/login']);
-      }
-    });
+    this.limpiar();
+    revocar.subscribe();
+    if (navegar) {
+      void this.router.navigate(['/auth/login']);
+    }
   }
 
   /**
    * Registra un usuario para el modo demo.
    *
-   * Solo tiene sentido con `useMockApi: true`. En producción el alta la hace
+   * Solo tiene sentido con `useMockAuth: true`. En producción el alta la hace
    * el backend, así que este método debe desaparecer cuando se conecte la
    * API real: mantenerlo sería dejar una puerta abierta en producción.
    */
@@ -174,7 +176,7 @@ export class SessionService {
     password: string;
     rol: string;
   }): Observable<UsuarioSesion> {
-    if (!environment.useMockApi) {
+    if (!environment.useMockAuth) {
       return throwError(
         () => new Error('El registro local solo existe en modo demostración.'),
       );

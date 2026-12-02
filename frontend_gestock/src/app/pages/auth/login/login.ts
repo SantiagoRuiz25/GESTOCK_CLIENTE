@@ -1,9 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth';
 import { ApiError } from '../../../core/models/api.model';
+
+import { environment } from '../../../../environments/environment';
 
 declare const google: any;
 
@@ -18,9 +20,11 @@ const GOOGLE_CLIENT_ID = '863694515165-6dovpoe54dq2j63kkln7po1vuvciiqmh.apps.goo
 })
 export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private readonly cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private authService = inject(AuthService);
 
+  readonly modoDemo = environment.useMockAuth;
   loginForm!: FormGroup;
   mostrarModalRol: boolean = false;
 
@@ -49,7 +53,9 @@ export class LoginComponent implements OnInit {
       recordar: [false]
     });
 
-    this.inicializarGoogle();
+    if (this.modoDemo) {
+      this.inicializarGoogle();
+    }
   }
 
   private inicializarGoogle(): void {
@@ -160,7 +166,7 @@ export class LoginComponent implements OnInit {
     this.errorMessage = '';
 
     const email = this.credentials.email?.trim() ?? '';
-    const password = this.credentials.password?.trim() ?? '';
+    const password = this.credentials.password ?? '';
 
     if (!email || !password) {
       this.errorMessage = '⚠️ Todos los campos son obligatorios.';
@@ -196,8 +202,7 @@ export class LoginComponent implements OnInit {
     }
 
     const emailIngresado = (this.loginForm.value.email ?? '').trim().toLowerCase();
-    const passwordIngresado = (this.loginForm.value.password ?? '').trim();
-    console.log('Intentando iniciar sesión con:', emailIngresado);
+    const passwordIngresado = this.loginForm.value.password ?? '';
 
     this.isLoading = true;
     this.errorMessage = '';
@@ -205,6 +210,10 @@ export class LoginComponent implements OnInit {
     this.authService.iniciarSesion(emailIngresado, passwordIngresado).subscribe({
       next: () => {
         this.isLoading = false;
+        if (!this.modoDemo) {
+          void this.router.navigate([this.authService.obtenerRutaInicialPorRol()]);
+          return;
+        }
         if (emailIngresado === this.ADMIN_SUPERIOR_EMAIL) {
           localStorage.setItem('user_role', 'super_admin');
           localStorage.setItem('user_email', emailIngresado);
@@ -224,6 +233,7 @@ export class LoginComponent implements OnInit {
           err instanceof ApiError
             ? `⚠️ ${err.mensaje}`
             : '⚠️ No se pudo iniciar sesión. Verifica tus credenciales.';
+        this.cdr.markForCheck();
       }
     });
   }

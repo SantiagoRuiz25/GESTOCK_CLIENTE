@@ -11,6 +11,9 @@
  * no resuelven el import y `tsc` falla aunque el build web pase.
  */
 export const environment = {
+  productosMidUrl: '/v1/productos',
+  authApiUrl: '/v1',
+  useMockAuth: false,
   production: true,
 
   /** Base de la API REST. Relativa: mismo origen, sin CORS. */

@@ -248,41 +248,58 @@
           <h4>💻 Sesiones Activas</h4>
           <p>Dispositivos que mantienen actualmente abierta una sesión en tu cuenta de Gestock.</p>
         </div>
-        <span class="history-badge">{{ activeSessions.length }} Activas</span>
+        <span class="history-badge">{{ sesionesActivas.consultadas() ? sesionesActivas.sesiones().length + ' Activas' : 'Sesiones' }}</span>
+        <button type="button" class="btn-action-outline" (click)="sesionesActivas.cargar()" [disabled]="sesionesActivas.cargando()">Actualizar</button>
+        @if (sesionesActivas.sesiones().length > 1) {
+          <button type="button" class="btn-action-outline" (click)="sesionesActivas.cerrarOtras()" [disabled]="sesionesActivas.cargando()">
+            Cerrar las demás
+          </button>
+        }
       </div>
 
+      @if (sesionesActivas.cargando()) {
+        <p role="status">Cargando sesiones…</p>
+      }
+      @if (sesionesActivas.error()) {
+        <p role="alert">{{ sesionesActivas.error() }}</p>
+      }
       <div class="notifications-feed">
-        @for (session of activeSessions; track session.id) {
-          <div class="notification-card" [style.border-left]="session.current ? '4px solid #10b981' : '4px solid #3a86ff'">
+        @for (session of sesionesActivas.sesiones(); track session.id) {
+          <div class="notification-card" [style.border-left]="session.es_actual ? '4px solid #10b981' : '4px solid #3a86ff'">
             <div class="notif-icon">🖥️</div>
             <div class="notif-details">
               <div class="notif-head">
                 <span class="notif-title">
-                  {{ session.device }} 
-                  @if (session.current) {
+                  {{ session.es_actual ? 'Esta sesión' : 'Sesión remota' }}
+                  @if (session.es_actual) {
                     <span style="background: #10b98120; color: #10b981; padding: 2px 8px; border-radius: 12px; font-size: 11px; margin-left: 8px;">Actual</span>
                   }
                 </span>
-                <span class="notif-time">{{ session.timestamp }}</span>
+                <span class="notif-time">{{ session.ultima_actividad | date:'short' }}</span>
               </div>
               <p class="notif-body" style="margin-top: 4px;">
-                {{ session.browser }} &bull; IP: {{ session.ip }}<br>
-                📍 {{ session.location }}
+                {{ session.navegador || 'Navegador sin identificar' }}<br>
+                Vence {{ session.expira_en | date:'short' }}
               </p>
             </div>
             <div>
-              <button class="btn-action-outline" style="padding: 6px 12px; font-size: 12px;" (click)="revocarSesion(session.id)">
-                {{ session.current ? 'Cerrar' : 'Revocar' }}
+              <button type="button" class="btn-action-outline" style="padding: 6px 12px; font-size: 12px;"
+                (click)="revocarSesion(session.id, session.es_actual)" [disabled]="sesionesActivas.cargando()">
+                {{ session.es_actual ? 'Cerrar' : 'Revocar' }}
               </button>
             </div>
           </div>
+        } @empty {
+          @if (sesionesActivas.consultadas()) {
+            <p>No hay sesiones activas.</p>
+          }
         }
       </div>
     </div>
   }
 
   <!-- BOTÓN DE GUARDAR CAMBIOS -->
-  <div class="actions-footer">
+  <div class="actions-footer" *ngIf="tabActiva !== 'sesiones'">
     <button class="btn-primary btn-save" (click)="abrirModalGuardar()">
       Guardar cambios
     </button>

@@ -500,3 +500,13 @@
 .animate-bounce {
   animation: bounceIn 0.3s ease forwards;
 }
+.filters { display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:1.2rem; }
+.filters .dark-input { width:auto; flex:1 1 180px; min-width:0; }
+.feedback { padding:1rem; border-radius:10px; margin-bottom:1rem; border:1px solid; }
+.feedback.error { color:#fecaca; background:#3c1b26; border-color:#a34b5d; }
+.feedback.ok { color:#a7f3d0; background:#14362e; border-color:#27896d; }
+.pending { color:#fbbf24; }
+.account-actions { border-top:1px solid #334155; margin-top:1.5rem; padding-top:1rem; }
+.danger { color:#fca5a5; border-color:#9f4658; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+.permissions-grid { margin-top:1rem; }

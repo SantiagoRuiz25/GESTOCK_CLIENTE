@@ -1,11 +1,17 @@
-import { Component, ElementRef, ViewChild, HostListener } from '@angular/core';
+import { Component, ElementRef, ViewChild, HostListener, inject, signal, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, finalize, timeout, TimeoutError } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import { ApiError } from '../../../core/models/api.model';
 
 @Component({
   selector: 'app-recuperacion-contrasena',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './recuperacion-contrasena.html',
   styleUrl: './recuperacion-contrasena.css'
 })
@@ -13,8 +19,14 @@ export class RecuperacionContrasenaComponent {
   @ViewChild('cardRef') cardRef!: ElementRef<HTMLDivElement>;
 
   // Control de Flujo: 1 = Solicitar Correo (HU005), 2 = Validar Código (HU006), 3 = Crear Nueva Contraseña (HU007)
-  pasoActual: number = 1;
-  isLoading: boolean = false;
+  readonly pasoActual = signal(1);
+  readonly isLoading = signal(false);
+  readonly error = signal('');
+  readonly mensaje = signal('');
+  private readonly http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly url = `${environment.authApiUrl}/auth/recuperacion`;
+  private token = '';
   activeField: string | null = null;
 
   datosRecuperacion = {
@@ -61,48 +73,76 @@ export class RecuperacionContrasenaComponent {
     this.activeField = null;
   }
 
-  // HU005: Solicitar recuperación
   solicitarRecuperacion(): void {
-    if (!this.datosRecuperacion.correo) {
-      alert('Por favor, ingresa un correo electrónico válido.');
+    const email = this.datosRecuperacion.correo.trim();
+    if (!email) {
+      this.error.set('Ingresa un correo electrónico válido.');
       return;
     }
-    this.isLoading = true;
-    setTimeout(() => {
-      this.isLoading = false;
-      this.pasoActual = 2;
-    }, 1200);
+    this.enviar(this.http.post<{ mensaje: string }>(`${this.url}/solicitar`, { email }), (r) => {
+      this.mensaje.set(r.mensaje);
+      this.pasoActual.set(2);
+    });
   }
 
-  // HU006: Validar código enviado
   validarCodigo(): void {
-    if (this.datosRecuperacion.codigo.length !== 6) {
-      alert('Ingresa un código de 6 dígitos.');
+    const codigo = this.datosRecuperacion.codigo.trim();
+    if (!/^\d{6}$/.test(codigo)) {
+      this.error.set('Ingresa un código de 6 dígitos.');
       return;
     }
-    this.isLoading = true;
-    setTimeout(() => {
-      this.isLoading = false;
-      this.pasoActual = 3;
-    }, 1200);
+    this.enviar(this.http.post<{ resetToken: string }>(`${this.url}/verificar`, {
+      email: this.datosRecuperacion.correo, codigo,
+    }), (r) => {
+      this.token = r.resetToken;
+      this.datosRecuperacion.codigo = '';
+      this.pasoActual.set(3);
+    });
   }
 
-  // HU007: Crear nueva contraseña
   guardarNuevaPassword(): void {
-    if (!this.datosRecuperacion.nuevaPassword || !this.datosRecuperacion.confirmarPassword) {
-      alert('Completa los campos de contraseña.');
+    const { nuevaPassword, confirmarPassword } = this.datosRecuperacion;
+    const bytes = new TextEncoder().encode(nuevaPassword).length;
+    if (bytes < 8 || bytes > 72 || nuevaPassword !== confirmarPassword) {
+      this.error.set('Las contraseñas deben coincidir y ocupar entre 8 y 72 bytes.');
       return;
     }
-    if (this.datosRecuperacion.nuevaPassword !== this.datosRecuperacion.confirmarPassword) {
-      alert('Las contraseñas no coinciden.');
-      return;
-    }
-    this.isLoading = true;
-    setTimeout(() => {
-      this.isLoading = false;
-      alert('¡Contraseña restablecida con éxito!');
-      this.pasoActual = 1;
+    this.enviar(this.http.post<{ mensaje: string }>(`${this.url}/restablecer`, {
+      resetToken: this.token, password: nuevaPassword,
+    }), (r) => {
+      this.token = '';
       this.datosRecuperacion = { correo: '', codigo: '', nuevaPassword: '', confirmarPassword: '' };
-    }, 1500);
+      this.pasoActual.set(4);
+      this.mensaje.set(r.mensaje);
+    });
+  }
+
+  reiniciar(): void {
+    this.token = '';
+    this.datosRecuperacion.codigo = '';
+    this.datosRecuperacion.nuevaPassword = '';
+    this.datosRecuperacion.confirmarPassword = '';
+    this.error.set('');
+    this.mensaje.set('');
+    this.pasoActual.set(1);
+  }
+
+  private enviar<T>(peticion: Observable<T>, completar: (respuesta: T) => void): void {
+    if (this.isLoading()) return;
+    this.isLoading.set(true);
+    this.error.set('');
+    this.mensaje.set('');
+    peticion.pipe(
+      timeout(15000),
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.isLoading.set(false)),
+    ).subscribe({
+      next: completar,
+      error: (error: unknown) => {
+        this.error.set(error instanceof ApiError ? error.mensaje :
+          error instanceof TimeoutError ? 'El servidor tardó demasiado. Inténtalo nuevamente.' :
+          'No se pudo completar la solicitud.');
+      },
+    });
   }
 }

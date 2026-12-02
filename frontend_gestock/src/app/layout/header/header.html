@@ -65,7 +65,10 @@
         </div>
 
         <div class="chrome-menu-section border-top">
-          <button routerLink="/auth/creacion-usuarios" (click)="cerrarMenus()" class="chrome-menu-item">
+          <button routerLink="/auth/sesiones-activas" (click)="cerrarMenus()" class="chrome-menu-item">
+            Sesiones activas
+          </button>
+          <button *ngIf="usuarioActual?.rol === 'Administrador'" routerLink="/app/gestion/roles-yusuarios" (click)="cerrarMenus()" class="chrome-menu-item">
             <span class="item-icon">👤➕</span> Añadir nuevo perfil
           </button>
           <button routerLink="/app/configuracion" (click)="cerrarMenus()" class="chrome-menu-item">

@@ -28,18 +28,27 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/auth/login/login').then(m => m.LoginComponent),
         title: 'Iniciar Sesión - Gestock'
       },
-      { 
-        path: 'crear-usuario', 
+      { path: 'creacion-usuarios', redirectTo: 'crear-usuario', pathMatch: 'full' },
+      {
+        path: 'crear-usuario',
+        canActivate: [roleGuard],
+        data: { roles: ['Administrador'] }, 
         loadComponent: () => import('./pages/auth/creacion-usuarios/creacion-usuarios').then(m => m.CreacionUsuariosComponent),
         title: 'Crear Usuario - Gestock'
       },
       { 
+        path: 'verificar-correo',
+        loadComponent: () => import('./pages/auth/verificar-correo/verificar-correo').then(m => m.VerificarCorreoComponent),
+        title: 'Verificar correo - Gestock'
+      },
+      {
         path: 'recuperar-contrasena', 
         loadComponent: () => import('./pages/auth/recuperacion-contrasena/recuperacion-contrasena').then(m => m.RecuperacionContrasenaComponent),
         title: 'Recuperar Contraseña - Gestock'
       },
       {
         path: 'sesiones-activas',
+        canActivate: [roleGuard],
         loadComponent: () => import('./pages/auth/sesiones-activas/sesiones-activas').then(m => m.SesionesActivasComponent),
         title: 'Sesiones Activas - Gestock'
       }
