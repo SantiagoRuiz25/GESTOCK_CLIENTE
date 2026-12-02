@@ -7,6 +7,8 @@
  */
 export const environment = {
   productosMidUrl: '/v1/productos',
+  authApiUrl: '/v1',
+  useMockAuth: false,
   production: false,
 
   /** URL absoluta en desarrollo: el backend corre en otro puerto, hay CORS. */

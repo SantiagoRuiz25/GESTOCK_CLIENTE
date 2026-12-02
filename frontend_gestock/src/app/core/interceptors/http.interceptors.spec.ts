@@ -15,7 +15,7 @@ import {
   timeoutInterceptor,
 } from './http.interceptors';
 
-const REFRESH_URL = `${environment.apiUrl}/auth/refresh`;
+const REFRESH_URL = `${environment.authApiUrl}/auth/refresh`;
 
 describe('interceptors HTTP', () => {
   let http: HttpClient;
@@ -81,9 +81,9 @@ describe('interceptors HTTP', () => {
 
   describe('authInterceptor', () => {
     it('debe adjuntar el token en Authorization', () => {
-      http.get('/inventario/productos').subscribe();
+      http.get('/v1/inventario/productos').subscribe();
 
-      const peticion = httpMock.expectOne('/inventario/productos');
+      const peticion = httpMock.expectOne('/v1/inventario/productos');
       expect(peticion.request.headers.get('Authorization')).toBe('Bearer token-caducado');
       peticion.flush([]);
     });
@@ -99,9 +99,9 @@ describe('interceptors HTTP', () => {
     it('debe dejar pasar la petición sin token si no hay sesión', () => {
       montar(false);
 
-      http.get('/inventario/productos').subscribe();
+      http.get('/v1/inventario/productos').subscribe();
 
-      const peticion = httpMock.expectOne('/inventario/productos');
+      const peticion = httpMock.expectOne('/v1/inventario/productos');
       expect(peticion.request.headers.has('Authorization')).toBe(false);
       peticion.flush([]);
     });
@@ -110,10 +110,10 @@ describe('interceptors HTTP', () => {
   describe('errorInterceptor', () => {
     it('debe traducir un 403 a ApiError con el mensaje del backend', () => {
       let capturado: unknown;
-      http.get('/inventario/productos').subscribe({ error: (e) => (capturado = e) });
+      http.get('/v1/inventario/productos').subscribe({ error: (e) => (capturado = e) });
 
       httpMock
-        .expectOne('/inventario/productos')
+        .expectOne('/v1/inventario/productos')
         .flush({ mensaje: 'Acceso denegado.' }, { status: 403, statusText: 'Forbidden' });
 
       expect(capturado).toBeInstanceOf(ApiError);
@@ -123,10 +123,10 @@ describe('interceptors HTTP', () => {
 
     it('debe inventar un mensaje cuando el backend no envía cuerpo parseable', () => {
       let capturado: unknown;
-      http.get('/inventario/productos').subscribe({ error: (e) => (capturado = e) });
+      http.get('/v1/inventario/productos').subscribe({ error: (e) => (capturado = e) });
 
       httpMock
-        .expectOne('/inventario/productos')
+        .expectOne('/v1/inventario/productos')
         .flush('Error interno', { status: 500, statusText: 'Server Error' });
 
       expect((capturado as ApiError).mensaje).toContain('servidor');
@@ -134,9 +134,9 @@ describe('interceptors HTTP', () => {
 
     it('debe propagar los errores por campo del backend', () => {
       let capturado: unknown;
-      http.post('/inventario/productos', {}).subscribe({ error: (e) => (capturado = e) });
+      http.post('/v1/inventario/productos', {}).subscribe({ error: (e) => (capturado = e) });
 
-      httpMock.expectOne('/inventario/productos').flush(
+      httpMock.expectOne('/v1/inventario/productos').flush(
         {
           mensaje: 'Datos inválidos.',
           erroresCampos: { nombre: 'Este campo es obligatorio.' },
@@ -151,10 +151,10 @@ describe('interceptors HTTP', () => {
 
     it('debe reportar falta de conexión cuando el status es 0', () => {
       let capturado: unknown;
-      http.get('/inventario/productos').subscribe({ error: (e) => (capturado = e) });
+      http.get('/v1/inventario/productos').subscribe({ error: (e) => (capturado = e) });
 
       httpMock
-        .expectOne('/inventario/productos')
+        .expectOne('/v1/inventario/productos')
         .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
 
       expect((capturado as ApiError).status).toBe(0);
@@ -165,17 +165,17 @@ describe('interceptors HTTP', () => {
   describe('refresh ante 401', () => {
     it('debe renovar el token y reintentar la petición una sola vez', () => {
       let resultado: unknown;
-      http.get('/inventario/productos').subscribe({ next: (r) => (resultado = r) });
+      http.get('/v1/inventario/productos').subscribe({ next: (r) => (resultado = r) });
 
       httpMock
-        .expectOne('/inventario/productos')
+        .expectOne('/v1/inventario/productos')
         .flush({ detalle: 'Token expirado' }, { status: 401, statusText: 'Unauthorized' });
 
       const refresh = httpMock.expectOne(REFRESH_URL);
       expect(refresh.request.headers.get('X-Refresh-Token')).toBe('refresh-xyz');
       refresh.flush({ accessToken: 'token-nuevo' });
 
-      const reintento = httpMock.expectOne('/inventario/productos');
+      const reintento = httpMock.expectOne('/v1/inventario/productos');
       expect(reintento.request.headers.get('Authorization')).toBe('Bearer token-nuevo');
       reintento.flush([{ id: 1 }]);
 
@@ -189,9 +189,9 @@ describe('interceptors HTTP', () => {
       // Sin deduplicar, seis refresh; cinco fallarían porque el primero ya
       // rotó el token, y el usuario vería un cierre de sesión espurio.
       for (let i = 0; i < 6; i++) {
-        http.get(`/inventario/recurso-${i}`).subscribe({ error: () => undefined });
+        http.get(`/v1/inventario/recurso-${i}`).subscribe({ error: () => undefined });
         httpMock
-          .expectOne(`/inventario/recurso-${i}`)
+          .expectOne(`/v1/inventario/recurso-${i}`)
           .flush({}, { status: 401, statusText: 'Unauthorized' });
       }
 
@@ -200,7 +200,7 @@ describe('interceptors HTTP', () => {
       refreshes[0].flush({ accessToken: 'token-nuevo' });
 
       for (let i = 0; i < 6; i++) {
-        const reintento = httpMock.expectOne(`/inventario/recurso-${i}`);
+        const reintento = httpMock.expectOne(`/v1/inventario/recurso-${i}`);
         expect(reintento.request.headers.get('Authorization')).toBe('Bearer token-nuevo');
         reintento.flush([]);
       }
@@ -210,10 +210,10 @@ describe('interceptors HTTP', () => {
 
     it('debe cortar la sesión si el propio refresh falla', () => {
       let capturado: unknown;
-      http.get('/inventario/productos').subscribe({ error: (e) => (capturado = e) });
+      http.get('/v1/inventario/productos').subscribe({ error: (e) => (capturado = e) });
 
       httpMock
-        .expectOne('/inventario/productos')
+        .expectOne('/v1/inventario/productos')
         .flush({}, { status: 401, statusText: 'Unauthorized' });
       httpMock
         .expectOne(REFRESH_URL)
@@ -227,15 +227,15 @@ describe('interceptors HTTP', () => {
 
     it('no debe refrescar en bucle si el token nuevo también falla', () => {
       // Reintentar en bucle dispararía refresh indefinidamente.
-      http.get('/inventario/productos').subscribe({ error: () => undefined });
+      http.get('/v1/inventario/productos').subscribe({ error: () => undefined });
 
       httpMock
-        .expectOne('/inventario/productos')
+        .expectOne('/v1/inventario/productos')
         .flush({}, { status: 401, statusText: 'Unauthorized' });
       httpMock.expectOne(REFRESH_URL).flush({ accessToken: 'token-nuevo' });
 
       httpMock
-        .expectOne('/inventario/productos')
+        .expectOne('/v1/inventario/productos')
         .flush({}, { status: 401, statusText: 'Unauthorized' });
 
       httpMock.expectNone(REFRESH_URL);
@@ -246,10 +246,10 @@ describe('interceptors HTTP', () => {
       montar(false);
 
       let capturado: unknown;
-      http.get('/inventario/productos').subscribe({ error: (e) => (capturado = e) });
+      http.get('/v1/inventario/productos').subscribe({ error: (e) => (capturado = e) });
 
       httpMock
-        .expectOne('/inventario/productos')
+        .expectOne('/v1/inventario/productos')
         .flush({}, { status: 401, statusText: 'Unauthorized' });
 
       httpMock.expectNone(REFRESH_URL);
@@ -276,7 +276,7 @@ describe('interceptors HTTP', () => {
 
     it('debe convertir una espera agotada en ApiError 408', async () => {
       let capturado: unknown;
-      http.get('/inventario/productos').subscribe({ error: (e) => (capturado = e) });
+      http.get('/v1/inventario/productos').subscribe({ error: (e) => (capturado = e) });
 
       await new Promise((r) => setTimeout(r, 40));
 
@@ -287,9 +287,9 @@ describe('interceptors HTTP', () => {
 
     it('no debe cortar una respuesta que llega a tiempo', async () => {
       let resultado: unknown;
-      http.get('/inventario/productos').subscribe({ next: (r) => (resultado = r) });
+      http.get('/v1/inventario/productos').subscribe({ next: (r) => (resultado = r) });
 
-      httpMock.expectOne('/inventario/productos').flush([{ id: 1 }]);
+      httpMock.expectOne('/v1/inventario/productos').flush([{ id: 1 }]);
       await new Promise((r) => setTimeout(r, 40));
 
       expect(resultado).toEqual([{ id: 1 }]);

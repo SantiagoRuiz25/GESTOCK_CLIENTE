@@ -11,8 +11,11 @@ import { environment } from '../../../environments/environment';
 
 describe('SessionService', () => {
   let service: SessionService;
+  const config = environment as { useMockAuth: boolean };
+  const modoOriginal = config.useMockAuth;
 
   beforeEach(() => {
+    config.useMockAuth = true;
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -29,6 +32,7 @@ describe('SessionService', () => {
   });
 
   afterEach(() => {
+    config.useMockAuth = modoOriginal;
     localStorage.clear();
     sessionStorage.clear();
   });
@@ -130,8 +134,8 @@ describe('SessionService', () => {
 
   it('debe rechazar en producción el registro local', async () => {
     // Guarda y restaura la bandera: el resto de la suite depende de demo.
-    const original = environment.useMockApi;
-    (environment as { useMockApi: boolean }).useMockApi = false;
+    const original = config.useMockAuth;
+    config.useMockAuth = false;
     try {
       await expect(
         firstValueFrom(
@@ -144,7 +148,7 @@ describe('SessionService', () => {
         ),
       ).rejects.toThrow();
     } finally {
-      (environment as { useMockApi: boolean }).useMockApi = original;
+      config.useMockAuth = original;
     }
   });
 

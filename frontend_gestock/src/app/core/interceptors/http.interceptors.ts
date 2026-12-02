@@ -159,11 +159,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
        */
       if (fallo.status === 401) {
         const esRutaDeAuth =
-          req.url.includes('/auth/login') || req.url.includes('/auth/refresh');
+          /\/auth\/(?:login|refresh|logout|recuperacion\/(?:solicitar|verificar|restablecer)|verificacion\/(?:confirmar|reenviar))$/.test(req.url);
         const yaReintentada = req.context.get(YA_REINTENTADA);
         const hayRefresh = session.getRefreshToken() !== null;
 
-        if (!esRutaDeAuth && !yaReintentada && hayRefresh) {
+        if (!esRutaDeAuth && !yaReintentada && hayRefresh && req.url.startsWith('/v1/')) {
           return refrescarToken(session).pipe(
             switchMap((token) =>
               next(
@@ -179,7 +179,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           );
         }
 
-        return cortarSesion(session, router, req.url);
+        if (!esRutaDeAuth && req.url.startsWith('/v1/')) {
+          return cortarSesion(session, router, req.url);
+        }
       }
 
       const cuerpo = fallo.error as Partial<ApiErrorBody> | null;
@@ -219,9 +221,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = inject(SessionService).getAccessToken();
   const esRutaPublica =
-    req.url.includes('/auth/login') || req.url.includes('/auth/refresh');
+    /\/auth\/(?:login|refresh|logout|recuperacion\/(?:solicitar|verificar|restablecer)|verificacion\/(?:confirmar|reenviar))$/.test(req.url);
 
-  if (!token || esRutaPublica) {
+  // Solo se adjunta la credencial a rutas de la misma aplicación.
+  const mismaAplicacion = req.url.startsWith('/v1/') || req.url.startsWith('/api/');
+  if (!token || esRutaPublica || !mismaAplicacion) {
     return next(req);
   }
 

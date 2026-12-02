@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 import { environment } from '../../environments/environment';
 import { SessionService, UsuarioSesion } from '../core/services/session.service';
-import { ApiError } from '../core/models/api.model';
 
 /**
  * Interfaz de usuario que espera el resto de la aplicación.
@@ -46,6 +46,7 @@ export type RolUsuario =
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly session = inject(SessionService);
+  private readonly http = inject(HttpClient);
 
   /** Usuario autenticado, o `null`. */
   obtenerUsuarioActual(): Usuario | null {
@@ -80,7 +81,7 @@ export class AuthService {
    * el registro lo hace el backend, y aquí no debe haber una puerta trasera.
    */
   registrar(datos: { nombre: string; email: string; password: string; rol: string }): boolean {
-    if (!environment.useMockApi) {
+    if (!environment.useMockAuth) {
       return false;
     }
     let ok = false;
@@ -94,13 +95,10 @@ export class AuthService {
     email: string;
     password: string;
     rol: string;
-  }): Observable<UsuarioSesion> {
-    if (!environment.useMockApi) {
-      return throwError(
-        () => new ApiError({ status: 403, mensaje: 'El registro no está disponible en este entorno.' }),
-      );
-    }
-    return this.session.registrarDemo(datos);
+  }): Observable<UsuarioSesion & { activo?: boolean }> {
+    return environment.useMockAuth
+      ? this.session.registrarDemo(datos)
+      : this.http.post<UsuarioSesion & { activo: boolean }>(`${environment.authApiUrl}/usuarios`, datos);
   }
 
   logout(): void {

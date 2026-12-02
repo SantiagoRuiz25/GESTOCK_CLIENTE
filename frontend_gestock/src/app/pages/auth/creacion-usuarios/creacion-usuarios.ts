@@ -1,82 +1,58 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AuthService, RolUsuario } from '../../../services/auth';
+import { RouterLink } from '@angular/router';
+import { finalize, timeout, TimeoutError } from 'rxjs';
+
+import { AuthService } from '../../../services/auth';
+import { ApiError } from '../../../core/models/api.model';
 
 @Component({
   selector: 'app-creacion-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './creacion-usuarios.html',
-  styleUrl: './creacion-usuarios.css'
+  styleUrl: './creacion-usuarios.css',
 })
 export class CreacionUsuariosComponent {
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private readonly authService = inject(AuthService);
 
-  pasoActual: number = 1;
-  codigoVerificacion: string = '';
-  codigoCorrecto: string = '123456';
-  errorMessage: string = '';
+  readonly roles = ['Operario', 'Supervisor', 'Auditor', 'Técnico de Mantenimiento', 'Administrador'];
+  nuevoUsuario = { nombre: '', correo: '', password: '', rol: this.roles[0] };
+  readonly guardando = signal(false);
+  readonly mensaje = signal('');
+  readonly errorMessage = signal('');
 
-  nuevoUsuario = {
-    nombre: 'erick',
-    correo: 'operador@gmail.com',
-    password: '12345678',
-    rol: 'Operador'
-  };
-
-  roles = ['Administrador', 'Operador', 'Técnico de Mantenimiento', 'Auditor'];
-
-  private mapaRoles: Record<string, RolUsuario> = {
-    'Administrador': 'Administrador',
-    'Operador': 'Operario',
-    'Técnico de Mantenimiento': 'Supervisor',
-    'Auditor': 'Auditor'
-  };
-
-  // Método requerido por (ngSubmit)="solicitarRegistro()" en el HTML
   solicitarRegistro(): void {
-    this.errorMessage = '';
+    if (this.guardando()) return;
 
-    if (!this.nuevoUsuario.correo || !this.nuevoUsuario.password || !this.nuevoUsuario.nombre) {
-      this.errorMessage = '⚠️ Todos los campos son obligatorios.';
+    this.mensaje.set('');
+    this.errorMessage.set('');
+    const { nombre, correo, password, rol } = this.nuevoUsuario;
+    const bytes = new TextEncoder().encode(password).length;
+
+    if (!nombre.trim() || !correo.trim() || bytes < 8 || bytes > 72) {
+      this.errorMessage.set('Ingresa un nombre, un correo y una contraseña de 8 a 72 bytes.');
       return;
     }
 
-    if (this.nuevoUsuario.password.length < 3) {
-      this.errorMessage = '⚠️ La contraseña debe tener al menos 3 caracteres.';
-      return;
-    }
-
-    // Pasa al paso 2 (Ingreso del código 2FA)
-    this.pasoActual = 2;
-  }
-
-  // Método requerido por (click)="confirmarCodigo()" en el HTML
-  confirmarCodigo(): void {
-    this.errorMessage = '';
-
-    if (this.codigoVerificacion.trim() !== this.codigoCorrecto) {
-      this.errorMessage = '⚠️ Código de verificación incorrecto. Usa 123456.';
-      return;
-    }
-
-    const rolMapeado = this.mapaRoles[this.nuevoUsuario.rol] || 'Operario';
-
-    this.authService.registrarUsuario({
-      nombre: this.nuevoUsuario.nombre,
-      email: this.nuevoUsuario.correo,
-      // Antes no se enviaba, y el alta guardaba una contraseña fija. El
-      // usuario fijaba una contraseña y luego no podía entrar con ella.
-      password: this.nuevoUsuario.password,
-      rol: rolMapeado,
-    }).subscribe({
-      next: () => void this.router.navigate(['/auth/login']),
-      error: () => {
-        this.pasoActual = 1;
-        this.errorMessage = '⚠️ El correo electrónico ya se encuentra registrado.';
+    this.guardando.set(true);
+    this.authService.registrarUsuario({ nombre, email: correo, password, rol }).pipe(
+      timeout(15000),
+      finalize(() => this.guardando.set(false)),
+    ).subscribe({
+      next: (usuario) => {
+        this.mensaje.set(usuario.activo === false
+          ? `Cuenta creada para ${usuario.email}. Pendiente de verificar el correo para iniciar sesión.`
+          : `Cuenta creada para ${usuario.email}.`);
+        this.nuevoUsuario = { nombre: '', correo: '', password: '', rol: this.roles[0] };
+      },
+      error: (error: unknown) => {
+        if (error instanceof TimeoutError) {
+          this.errorMessage.set('El servidor tardó demasiado. Verifica si la cuenta se creó antes de volver a intentarlo.');
+          return;
+        }
+        this.errorMessage.set(error instanceof ApiError ? error.mensaje : 'No se pudo crear la cuenta.');
       },
     });
   }

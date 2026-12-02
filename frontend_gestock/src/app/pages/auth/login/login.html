@@ -29,10 +29,12 @@
       <label class="checkbox-label">
         <input type="checkbox" formControlName="recordar" /> Recordar este dispositivo
       </label>
-      <a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>
+      <a routerLink="/auth/recuperar-contrasena" class="forgot-link">¿Olvidaste tu contraseña?</a>
     </div>
 
-    <button type="submit" class="btn-submit" [disabled]="loginForm.invalid">
+    <a routerLink="/auth/verificar-correo" class="forgot-link">Activar mi cuenta</a>
+    <p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+    <button type="submit" class="btn-submit" [disabled]="loginForm.invalid || isLoading">
       Acceder a la Plataforma →
     </button>
   </form>
