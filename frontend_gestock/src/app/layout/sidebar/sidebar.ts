@@ -122,12 +122,11 @@ export class SidebarComponent implements OnInit {
     this.usuarioActual = this.authService.obtenerUsuarioActual();
   }
 
-  esPermitido(rolesPermitidos: string[]): boolean {
-    const rolActual = this.usuarioActual?.rol || '';
-    return rolesPermitidos.includes(rolActual);
+  esPermitido(ruta: string): boolean {
+    return this.authService.puedeAccederRuta(ruta);
   }
 
   tieneItemsVisibles(section: string): boolean {
-    return this.menuItems.some(item => item.section === section && this.esPermitido(item.rolesPermitidos));
+    return this.menuItems.some(item => item.section === section && this.esPermitido(item.route));
   }
 }

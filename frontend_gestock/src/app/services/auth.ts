@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
+import { MODULOS, moduloDeRuta, puedeAcceder } from '../core/data/permisos-modulos';
 import { environment } from '../../environments/environment';
 import { SessionService, UsuarioSesion } from '../core/services/session.service';
 
@@ -14,6 +15,7 @@ import { SessionService, UsuarioSesion } from '../core/services/session.service'
  * estaba disponible para cualquier JavaScript de la página.
  */
 export interface Usuario {
+  permisos?: string[];
   id: number;
   nombre: string;
   email: string;
@@ -112,21 +114,18 @@ export class AuthService {
    * escrito de dos formas en los datos; se normalizan aquí en vez de
    * repetir la comprobación en el guard, en el sidebar y en el login.
    */
+  puedeAccederRuta(ruta: string): boolean {
+    const u = this.session.usuario();
+    if (!u) return false;
+    const modulo = moduloDeRuta(ruta);
+    return modulo !== undefined ? puedeAcceder(u.rol,u.permisos,modulo) : u.rol === 'Administrador' && ruta.startsWith('/app/');
+  }
+
   obtenerRutaInicialPorRol(): string {
     const rol = this.normalizarRol(this.session.usuario()?.rol ?? '');
-    switch (rol) {
-      case 'Administrador':
-      case 'Supervisor':
-      case 'Auditor':
-        return '/app/panel';
-      case 'Operario':
-      case 'Operador':
-        return '/app/recepcion/recepcion-mercancias';
-      case 'TecnicoMantenimiento':
-        return '/app/programacion';
-      default:
-        return '/app/gestion/inventario';
-    }
+    const preferida = rol === 'Operario' || rol === 'Operador' ? '/app/recepcion/recepcion-mercancias' : rol === 'TecnicoMantenimiento' ? '/app/programacion' : '/app/panel';
+    if (this.puedeAccederRuta(preferida)) return preferida;
+    return MODULOS.find(m=>this.puedeAccederRuta(m.ruta))?.ruta ?? '/auth/sesiones-activas';
   }
 
   /** Dos escrituras del mismo rol convergen a una sola clave. */

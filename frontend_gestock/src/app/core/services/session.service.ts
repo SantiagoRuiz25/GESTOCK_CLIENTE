@@ -15,6 +15,7 @@ const CLAVE_USUARIOS_DEMO = 'gestock.demo.usuarios';
  * nunca el password, ni siquiera en modo demo.
  */
 export interface UsuarioSesion {
+  permisos?: string[];
   id: number;
   nombre: string;
   email: string;
