@@ -1,0 +1,141 @@
+<div class="panel-layout">
+  <div class="panel-header">
+    <div class="panel-header-title">
+      <span class="panel-header-icon" aria-hidden="true">📊</span>
+      <div>
+        <h1>Panel</h1>
+        <p class="panel-subtitle">Resumen general del inventario</p>
+        @if (empresaSeleccionada(); as empresa) {
+          <span class="empresa-badge">🏢 {{ empresa.nombre }}</span>
+        }
+      </div>
+    </div>
+
+    @if (resumen(); as datos) {
+      <div class="panel-actions-container">
+        @if (datos.empresas_activas.length > 0) {
+          <label for="empresa-panel">Empresa seleccionada</label>
+          <select
+            id="empresa-panel"
+            class="empresa-badge"
+            [value]="empresaId() ?? ''"
+            (change)="cambiarEmpresa($any($event.target).value)"
+          >
+            @for (empresa of datos.empresas_activas; track empresa.id) {
+              <option [value]="empresa.id">{{ empresa.nombre }}</option>
+            }
+          </select>
+        } @else {
+          <span>No hay empresas activas.</span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (cargando()) {
+    <p role="status">Actualizando resumen…</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button type="button" (click)="cargarResumen()">Reintentar</button>
+  }
+
+  @if (resumen(); as datos) {
+    <div class="stats-section">
+      <div class="stat-card accent-blue">
+        <div class="stat-icon">🏷️</div>
+        <h3>Productos activos</h3>
+        <p>{{ datos.productos_activos | number }}</p>
+      </div>
+
+      <div class="stat-card accent-green">
+        <div class="stat-icon">💰</div>
+        <h3>Valor de inventario</h3>
+        <p>{{ datos.valor_inventario | number:'1.2-2' }}</p>
+      </div>
+
+      <div class="stat-card accent-amber">
+        <div class="stat-icon">⚠️</div>
+        <h3>Alertas de stock</h3>
+        <p>{{ datos.stock_bajo + datos.agotados }}</p>
+        <span class="subtext warning">
+          {{ datos.stock_bajo }} con stock bajo · {{ datos.agotados }} agotados
+        </span>
+      </div>
+
+      <div class="stat-card accent-purple">
+        <div class="stat-icon">🏬</div>
+        <h3>Bodegas activas</h3>
+        <p>{{ datos.bodegas_activas | number }}</p>
+      </div>
+
+      <div class="stat-card accent-cyan">
+        <div class="stat-icon">👥</div>
+        <h3>Usuarios habilitados</h3>
+        <p>{{ datos.usuarios_activos | number }}</p>
+      </div>
+
+      <div class="stat-card accent-pink">
+        <div class="stat-icon">📈</div>
+        <h3>Ocupación de bodegas activas</h3>
+        @if (datos.ocupacion_porcentaje !== null) {
+          <p>{{ datos.ocupacion_porcentaje | number:'1.0-1' }} %</p>
+          <span class="subtext">
+            {{ datos.unidades_ocupadas | number }} de {{ datos.capacidad_activa | number }} unidades
+          </span>
+        } @else {
+          <p>Sin capacidad registrada</p>
+        }
+      </div>
+    </div>
+
+    <div class="panel-grid">
+      <div class="section-block">
+        <div class="section-block-header">
+          <h3><span class="section-icon warning-icon">⚠️</span> Alertas de stock</h3>
+          <span class="section-badge warning">{{ datos.alertas_stock.length }}</span>
+        </div>
+        <ul>
+          @for (alerta of datos.alertas_stock; track alerta.id) {
+            <li>
+              <span class="item-dot warning-dot"></span>
+              <div class="item-text">
+                <strong>{{ alerta.producto }}</strong>
+                <span>{{ alerta.bodega }}</span>
+              </div>
+              <span class="item-value warning">{{ alerta.stock }}/{{ alerta.stock_minimo }}</span>
+            </li>
+          } @empty {
+            <li>No hay alertas de stock.</li>
+          }
+        </ul>
+      </div>
+
+      <div class="section-block">
+        <div class="section-block-header">
+          <h3><span class="section-icon">🕘</span> Últimos movimientos</h3>
+        </div>
+        <ul>
+          @for (movimiento of datos.ultimos_movimientos; track movimiento.id) {
+            <li>
+              <div class="item-text">
+                <strong>
+                  {{ movimiento.producto }} · {{ movimiento.cantidad | number }} unidades
+                </strong>
+                <span>
+                  @if (movimiento.responsable) {
+                    {{ movimiento.responsable }} ·
+                  }
+                  {{ movimiento.fecha | date:'dd/MM/yyyy' }}
+                </span>
+              </div>
+              <span class="movement-badge">{{ movimiento.tipo }}</span>
+            </li>
+          } @empty {
+            <li>No hay movimientos registrados.</li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</div>
