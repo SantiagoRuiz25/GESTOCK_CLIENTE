@@ -7,12 +7,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, timeout, TimeoutError, Observable, map } from 'rxjs';
 import { AuthService } from '../../../services/auth';
 import { ApiError } from '../../../core/models/api.model';
+import { MODULOS, permisosDelRol } from '../../../core/data/permisos-modulos';
 import { environment } from '../../../../environments/environment';
 
 interface UsuarioGestion {
   id: number; nombre: string; email: string; rol: string; rol_id: number;
   activo: boolean; verificacion_pendiente: boolean; correo_verificado_en: string | null;
-  sesiones_activas: number;
+  sesiones_activas: number; permisos?: string[]; permisos_personalizados?: boolean;
 }
 
 @Component({
@@ -29,19 +30,19 @@ export class RolesUsuariosComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly url = environment.authApiUrl + '/usuarios';
   readonly roles = ['Administrador', 'Supervisor', 'Operario', 'Auditor', 'Técnico de Mantenimiento'];
-  readonly permisos = [
-    {nombre:'Acceso al Panel', roles:['Administrador','Supervisor','Auditor']},
-    {nombre:'Gestión de Empresas', roles:['Administrador']},
-    {nombre:'Control de Inventario', roles:this.roles},
-    {nombre:'Gestión de Recepción', roles:['Administrador','Supervisor','Operario']},
-    {nombre:'Ver Historial Logístico', roles:['Administrador','Supervisor','Auditor','Técnico de Mantenimiento']},
-    {nombre:'Gestión de Auditorías', roles:['Administrador','Auditor']},
-    {nombre:'Administración de Roles y Usuarios', roles:['Administrador']},
-    {nombre:'Módulo de Programación', roles:['Administrador','Supervisor','Técnico de Mantenimiento']},
-    {nombre:'Gestión de Incidencias', roles:['Administrador','Supervisor','Operario','Técnico de Mantenimiento']},
-    {nombre:'Generación de Reportes', roles:['Administrador','Supervisor','Auditor']},
-    {nombre:'Configuración del Sistema', roles:this.roles}
-  ];
+  readonly permisos = MODULOS;
+  readonly permisosSeleccionados = signal<string[]>([]);
+  readonly personalizar = signal(false);
+  cambiarRol(): void {
+    this.personalizar.set(false);
+    this.permisosSeleccionados.set(permisosDelRol(this.editarForm.controls.rol.value));
+  }
+  cambiarPermiso(id:string,checked:boolean): void {
+    if (id==='usuarios' || this.editarForm.controls.rol.value==='Administrador') return;
+    this.personalizar.set(true);
+    this.permisosSeleccionados.update(lista=>checked ? [...new Set([...lista,id])] : lista.filter(p=>p!==id));
+  }
+  restaurarPermisos(): void { this.cambiarRol(); }
   readonly listaUsuarios = signal<UsuarioGestion[]>([]);
   readonly cargando = signal(false);
   readonly guardando = signal(false);
@@ -106,6 +107,8 @@ export class RolesUsuariosComponent implements OnInit {
     this.mensaje.set(''); this.error.set(''); this.confirmarDesactivar.set(false);
     this.seleccionado.set(u); this.modoCrear.set(false);
     this.editarForm.reset({nombre:u.nombre, email:u.email, rol:u.rol});
+    this.personalizar.set(!!u.permisos_personalizados);
+    this.permisosSeleccionados.set(u.permisos ?? permisosDelRol(u.rol));
   }
   guardarNuevoUsuario(): void {
     if (this.nuevoUsuarioForm.invalid || this.guardando()) return;
@@ -124,8 +127,8 @@ export class RolesUsuariosComponent implements OnInit {
     const u = this.seleccionado();
     if (!u || this.esPropia(u) || this.editarForm.invalid || this.guardando()) return;
     const datos = this.editarForm.getRawValue();
-    this.ejecutar(this.http.put(this.url + '/' + u.id, datos),
-      'Datos y rol actualizados. Las sesiones anteriores se cerraron.');
+    this.ejecutar(this.http.put(this.url + '/' + u.id, {...datos, personalizar_permisos: this.personalizar() && datos.rol!=='Administrador', permisos: this.permisosSeleccionados().filter(p=>p!=='usuarios')}),
+      'Datos, rol y permisos actualizados. Las sesiones anteriores se cerraron.');
   }
   desactivar(): void {
     const u = this.seleccionado();

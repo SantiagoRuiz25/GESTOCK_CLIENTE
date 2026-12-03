@@ -36,21 +36,10 @@ export const roleGuard: CanActivateFn = (_route, state) => {
     });
   }
 
-  const rolesPermitidos = _route.data['roles'] as string[] | undefined;
-  const usuario = authService.obtenerUsuarioActual();
-
-  if (!rolesPermitidos || rolesPermitidos.length === 0 || !usuario) {
-    return true;
-  }
-
-  const permitido = rolesPermitidos.some(
-    (rol) => authService.normalizarRol(rol) === authService.normalizarRol(usuario.rol),
-  );
-
-  if (permitido) {
-    return true;
-  }
-
+  const esModulo = state.url.startsWith('/app/') && !['/app','/app/'].includes(state.url);
+  const alta = state.url.startsWith('/auth/crear-usuario') || state.url.startsWith('/auth/creacion-usuarios');
+  if (!esModulo && !alta) return true;
+  if (authService.puedeAccederRuta(state.url)) return true;
   toast.aviso('No tienes permisos para ver esa sección.');
-  return router.createUrlTree(['/app/panel']);
+  return router.createUrlTree([authService.obtenerRutaInicialPorRol()]);
 };

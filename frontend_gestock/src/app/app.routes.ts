@@ -58,6 +58,7 @@ export const routes: Routes = [
   {
     path: 'app',
     component: LayoutComponent,
+    canActivateChild: [roleGuard],
     children: [
       { path: '', redirectTo: 'panel', pathMatch: 'full' },
       {

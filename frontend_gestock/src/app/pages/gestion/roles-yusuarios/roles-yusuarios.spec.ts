@@ -90,4 +90,29 @@ describe('RolesUsuariosComponent', () => {
     expect(component.pendientes()).toBe(0);
   });
 
+  it('guarda accesos personalizados y no permite entregar gestión de usuarios', () => {
+    component.seleccionarUsuario(usuario);
+    component.cambiarPermiso('inventario', false);
+    component.cambiarPermiso('empresas', true);
+    component.cambiarPermiso('usuarios', true);
+    expect(component.permisosSeleccionados()).not.toContain('usuarios');
+    component.guardarRol();
+    const r = http.expectOne('/v1/usuarios/7');
+    expect(r.request.body.personalizar_permisos).toBe(true);
+    expect(r.request.body.permisos).toContain('empresas');
+    expect(r.request.body.permisos).not.toContain('inventario');
+    r.flush({Success:true});
+    http.expectOne('/v1/usuarios').flush({Data:[usuario]});
+  });
+  it('restablece permisos del rol', () => {
+    component.seleccionarUsuario({...usuario, permisos:['empresas'], permisos_personalizados:true});
+    component.restaurarPermisos();
+    expect(component.personalizar()).toBe(false);
+    expect(component.permisosSeleccionados()).toContain('inventario');
+    component.guardarRol();
+    const r = http.expectOne('/v1/usuarios/7');
+    expect(r.request.body.personalizar_permisos).toBe(false);
+    r.flush({Success:true});
+    http.expectOne('/v1/usuarios').flush({Data:[usuario]});
+  });
 });
