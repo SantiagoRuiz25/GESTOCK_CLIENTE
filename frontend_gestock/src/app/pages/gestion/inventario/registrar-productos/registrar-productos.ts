@@ -8,7 +8,6 @@ import { ToastService } from '../../../../core/services/toast.service';
 
 function productoVacio() {
   return {
-    codigo: '',
     nombre: '',
     categoria: '',
     bodega: null as number | null,
@@ -50,8 +49,8 @@ export class RegistrarProductosComponent implements OnInit {
   registrarProducto(form: NgForm): void {
     if (form.invalid || this.guardando()) return;
 
-    const { codigo, nombre, categoria, bodega, precio, stock } = this.producto();
-    if (!codigo.trim() || !nombre.trim() || !this.categorias().includes(categoria) ||
+    const { nombre, categoria, bodega, precio, stock } = this.producto();
+    if (!nombre.trim() || !this.categorias().includes(categoria) ||
         bodega === null || !this.bodegasDisponibles().some((opcion) => opcion.id === bodega) ||
         precio === null || !Number.isFinite(precio) || precio < 0 ||
         stock === null || !Number.isInteger(stock) || stock < 0) {
@@ -61,7 +60,6 @@ export class RegistrarProductosComponent implements OnInit {
 
     this.guardando.set(true);
     this.inventario.crearProducto({
-      codigo: codigo.trim(),
       nombre: nombre.trim(),
       categoria,
       bodegaId: bodega,
@@ -69,11 +67,11 @@ export class RegistrarProductosComponent implements OnInit {
       stock,
       stockMinimo: 0,
     }).pipe(finalize(() => this.guardando.set(false))).subscribe({
-      next: () => {
+      next: (nuevo) => {
         const vacio = productoVacio();
         form.resetForm(vacio);
         this.producto.set(vacio);
-        this.toast.exito('Producto registrado con éxito.');
+        this.toast.exito(`Producto registrado con éxito: ${nuevo.codigo}.`);
       },
       error: (error: unknown) => this.toast.errorDesdeApi(error, 'No se pudo guardar el producto.'),
     });

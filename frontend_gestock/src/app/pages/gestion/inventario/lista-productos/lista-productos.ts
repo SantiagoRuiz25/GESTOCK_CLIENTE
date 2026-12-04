@@ -179,7 +179,6 @@ export class ListaProductosComponent implements OnInit {
     const peticion =
       esAlta || id === null
         ? this.inventario.crearProducto({
-            codigo: this.codigoGenerado(),
             nombre,
             categoria,
             bodegaId,
@@ -249,15 +248,6 @@ ejecutarEliminacion(): void {
       default:
         return 'Disponible';
     }
-  }
-
-  /** Código correlativo legible. En producción lo asigna el servidor. */
-  private codigoGenerado(): string {
-    const siguiente = this.productos().reduce((max, p) => {
-      const numero = Number(p.codigo.replace(/\D/g, ''));
-      return Number.isNaN(numero) ? max : Math.max(max, numero);
-    }, 0);
-    return `PROD-${String(siguiente + 1).padStart(3, '0')}`;
   }
 
   private resetFormulario(): void {

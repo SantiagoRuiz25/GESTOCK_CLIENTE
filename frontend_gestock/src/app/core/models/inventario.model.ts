@@ -26,7 +26,8 @@ export interface Producto {
 
 /** Payload de creación. El ID y los timestamps los asigna el servidor. */
 export interface ProductoCreate {
-  codigo: string;
+  /** Compatibilidad con adaptadores antiguos; la API real no usa este valor. */
+  codigo?: string;
   nombre: string;
   categoria: string;
   bodegaId: number;

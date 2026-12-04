@@ -86,7 +86,7 @@ export class BodegasComponent implements OnInit {
   crearBodega(form: NgForm): void {
     if (form.invalid || this.guardando()) return;
 
-    const { capacidad, ...campos } = this.nuevaBodega;
+    const { capacidad, codigo: _codigo, ...campos } = this.nuevaBodega;
     const datos = { ...campos, capacidad_maxima: capacidad };
     const id = this.idEnEdicion();
     const peticion = id === null

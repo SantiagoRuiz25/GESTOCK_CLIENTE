@@ -82,7 +82,7 @@
 
       <div class="input-group">
         <label class="form-label">Código</label>
-        <input type="text" [(ngModel)]="nuevaBodega.codigo" name="codigo" class="dark-input w-100" placeholder="Ej. BOD-004" required>
+        <input type="text" [value]="nuevaBodega.codigo || 'Se asigna al guardar'" class="dark-input w-100" readonly>
       </div>
 
       <div class="input-group">

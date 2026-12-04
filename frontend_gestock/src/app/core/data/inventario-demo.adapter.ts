@@ -41,8 +41,9 @@ export class InventarioDemoAdapter {
 
   crearProducto(input: ProductoCreate): Observable<Producto> {
     const existentes = this._productos();
+    const codigo = input.codigo?.trim() || 'DEMO-' + this.siguienteId(existentes);
 
-    if (existentes.some((p) => p.codigo.toLowerCase() === input.codigo.trim().toLowerCase())) {
+    if (existentes.some((p) => p.codigo.toLowerCase() === codigo.toLowerCase())) {
       return throwError(
         () =>
           new ApiError({
@@ -68,7 +69,7 @@ export class InventarioDemoAdapter {
     const ahora = new Date().toISOString();
     const nuevo: Producto = {
       id: this.siguienteId(existentes),
-      codigo: input.codigo.trim(),
+      codigo,
       nombre: input.nombre.trim(),
       categoria: input.categoria,
       bodegaId: bodega.id,
