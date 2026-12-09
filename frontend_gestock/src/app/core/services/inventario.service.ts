@@ -88,7 +88,6 @@ export class InventarioService {
     this._cargando.set(true);
 
     return this.http.post<Respuesta<ProductoApi>>(this.url, {
-      codigo: input.codigo,
       nombre: input.nombre,
       id_categoria: this._categorias().find((categoria) =>
         categoria.activo && categoria.nombre === input.categoria)?.id_categoria,
@@ -117,7 +116,6 @@ export class InventarioService {
             categoria.activo && categoria.nombre === cambios.categoria)?.id_categoria;
 
         return this.http.put<Respuesta<ProductoApi>>(url, {
-          codigo: actual.codigo,
           nombre: cambios.nombre ?? actual.nombre,
           id_categoria: idCategoria,
           id_bodega: cambios.bodegaId ?? actual.id_bodega,

@@ -1,5 +1,6 @@
 <div class="auth-wrapper">
   <div class="apple-card recovery-card">
+    <a routerLink="/auth/login" class="back-home">← Volver al inicio de sesión</a>
     <div class="card-header">
       <div class="brand-badge">📦 Gestock</div>
       <h1>{{ activada() ? 'Cuenta activada' : 'Verificar correo' }}</h1>
@@ -10,20 +11,49 @@
         <div class="form-group">
           <label for="email">Correo registrado</label>
           <div class="input-wrapper">
-            <input type="email" id="email" name="email" [(ngModel)]="email" required autocomplete="email" />
+            <input
+              type="email"
+              id="email"
+              name="email"
+              #correoCampo="ngModel"
+              [(ngModel)]="email"
+              required
+              autocomplete="email"
+            />
           </div>
+          <app-validacion-correo
+            [correo]="email"
+            [mostrar]="!!(correoCampo.dirty || correoCampo.touched)"
+          />
         </div>
         <div class="form-group">
           <label for="codigo">Código de seis dígitos</label>
           <div class="input-wrapper">
-            <input type="text" id="codigo" name="codigo" [(ngModel)]="codigo" maxlength="6"
-              inputmode="numeric" autocomplete="one-time-code" required />
+            <input
+              type="text"
+              id="codigo"
+              name="codigo"
+              [(ngModel)]="codigo"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              required
+            />
           </div>
         </div>
-        <button type="submit" [disabled]="cargando()" class="apple-btn-submit">
+        <button
+          type="submit"
+          [disabled]="cargando() || !correoValido(email)"
+          class="apple-btn-submit"
+        >
           {{ cargando() ? 'Cargando…' : 'Activar cuenta' }}
         </button>
-        <button type="button" class="btn-link" (click)="reenviar()" [disabled]="cargando()">
+        <button
+          type="button"
+          class="btn-link"
+          (click)="reenviar()"
+          [disabled]="cargando() || !correoValido(email)"
+        >
           Reenviar código
         </button>
       </form>

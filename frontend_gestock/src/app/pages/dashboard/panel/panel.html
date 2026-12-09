@@ -4,10 +4,11 @@
       <span class="panel-header-icon" aria-hidden="true">📊</span>
       <div>
         <h1>Panel</h1>
-        <p class="panel-subtitle">Resumen general del inventario</p>
+        <p class="panel-subtitle">Resumen del inventario de las bodegas activas</p>
         @if (empresaSeleccionada(); as empresa) {
           <span class="empresa-badge">🏢 {{ empresa.nombre }}</span>
-        }
+        } @else { <span class="empresa-badge">Todas las empresas</span> }
+        @if(bodegaSeleccionada(); as bodega){ <span class="empresa-badge">🏬 {{bodega.nombre}}</span> }
       </div>
     </div>
 
@@ -18,9 +19,10 @@
           <select
             id="empresa-panel"
             class="empresa-badge"
-            [value]="empresaId() ?? ''"
+            [value]="empresaId() ?? 0" [disabled]="cargando()"
             (change)="cambiarEmpresa($any($event.target).value)"
           >
+            <option value="0">Todas las empresas</option>
             @for (empresa of datos.empresas_activas; track empresa.id) {
               <option [value]="empresa.id">{{ empresa.nombre }}</option>
             }
@@ -28,6 +30,16 @@
         } @else {
           <span>No hay empresas activas.</span>
         }
+        <label for="bodega-panel">Bodega seleccionada</label>
+        <select id="bodega-panel" class="empresa-badge" [value]="bodegaId() ?? 0"
+            [disabled]="cargando() || !!error()" (change)="cambiarBodega($any($event.target).value)">
+          <option value="0">Todas las bodegas</option>
+          @for(bodega of datos.bodegas_disponibles; track bodega.id_bodega) {
+            <option [value]="bodega.id_bodega">{{bodega.nombre}}</option>
+          }
+        </select>
+        @if(empresaId() && datos.bodegas_disponibles.length===0) { <p>Esta empresa aún no tiene bodegas activas asignadas.</p> }
+        @if(datos.bodegas_sin_empresa>0) { <p class="panel-subtitle">{{datos.bodegas_sin_empresa}} bodega(s) activa(s) sin empresa. Asígnalas desde Inventario → Bodegas.</p> }
       </div>
     }
   </div>
@@ -40,7 +52,7 @@
     <button type="button" (click)="cargarResumen()">Reintentar</button>
   }
 
-  @if (resumen(); as datos) {
+  @if (!cargando() && !error() && resumen(); as datos) {
     <div class="stats-section">
       <div class="stat-card accent-blue">
         <div class="stat-icon">🏷️</div>
@@ -71,7 +83,7 @@
 
       <div class="stat-card accent-cyan">
         <div class="stat-icon">👥</div>
-        <h3>Usuarios habilitados</h3>
+        <h3>Usuarios habilitados (sistema)</h3>
         <p>{{ datos.usuarios_activos | number }}</p>
       </div>
 

@@ -59,6 +59,9 @@
     </div>
   </div>
 
+  <p role="status" *ngIf="aviso">{{ aviso }}</p>
+  <p *ngIf="cargando">Cargando movimientos...</p>
+  <p role="alert" *ngIf="error">{{ error }} <button (click)="cargar()">Reintentar</button></p>
   <!-- Tabla de Historial Ampliada -->
   <div class="table-card">
     <table class="data-table">
@@ -78,9 +81,9 @@
       </thead>
       <tbody>
         <tr *ngFor="let item of recepcionesFiltradas">
-          <td class="text-muted">{{ item.fecha }}</td>
+          <td class="text-muted">{{ item.fecha | date:'dd/MM/yyyy HH:mm':'-0500' }}</td>
           <td>
-            <span class="type-badge" [ngClass]="item.tipo === 'ENTRADA' ? 'type-entry' : 'type-exit'">
+            <span class="type-badge" [ngClass]="item.tipo === 'Entrada' ? 'type-entry' : 'type-exit'">
               {{ item.tipo }}
             </span>
           </td>
@@ -99,6 +102,7 @@
             <button class="action-btn" title="Ver Detalle" (click)="generarInforme(item)">📄</button>
           </td>
         </tr>
+        <tr *ngIf="!cargando && !error && recepcionesFiltradas.length === 0"><td colspan="10">No hay movimientos registrados para estos filtros.</td></tr>
       </tbody>
     </table>
   </div>
@@ -116,25 +120,28 @@
             <div class="form-group">
               <label>Tipo de Movimiento</label>
               <select [(ngModel)]="nuevoItem.tipo" name="tipo" class="form-input">
-                <option value="ENTRADA">Entrada</option>
-                <option value="SALIDA">Salida</option>
+                <option value="Entrada">Entrada</option>
+                <option value="Salida">Salida</option>
               </select>
             </div>
             <div class="form-group">
               <label>Código o SKU del Producto</label>
-              <input type="text" [(ngModel)]="nuevoItem.sku" name="sku" placeholder="Ej. SKU-PROD-005" required class="form-input">
+              <input type="text" [(ngModel)]="nuevoItem.codigo" name="sku" (keydown.enter)="$event.preventDefault()" list="productos-recepcion" placeholder="Escanea o escribe PROD-1234" required class="form-input">
+              <datalist id="productos-recepcion"><option *ngFor="let p of productos" [value]="p.codigo">{{ p.nombre }}</option></datalist>
+              <small *ngIf="cargandoProductos">Cargando catálogo...</small>
             </div>
           </div>
 
           <div class="form-group">
             <label>Descripción del Artículo (Nombre y características)</label>
-            <input type="text" [(ngModel)]="nuevoItem.producto" name="producto" placeholder="Ej. Laptop Enterprise 15 i7 16GB RAM" required class="form-input">
+            <input type="text" [value]="productoSeleccionado?.nombre || ''" readonly class="form-input" placeholder="Se obtiene del inventario">
+            <p *ngIf="productoSeleccionado as p">Bodega: {{ p.bodega }} · Stock disponible: {{ p.stock }}</p>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label>Cantidad de Unidades</label>
-              <input type="number" [(ngModel)]="nuevoItem.cantidad" name="cantidad" placeholder="Ej. 25" required class="form-input">
+              <input type="number" [(ngModel)]="nuevoItem.cantidad" name="cantidad" min="1" step="1" placeholder="Ej. 25" required class="form-input">
             </div>
             <div class="form-group">
               <label>Motivo del Movimiento</label>
@@ -150,8 +157,9 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label>Responsable (Entrega / Transporta / Recibe)</label>
-              <input type="text" [(ngModel)]="nuevoItem.responsable" name="responsable" placeholder="Ej. Carlos Mendoza" required class="form-input">
+              <label>Origen / Destino</label>
+              <input type="text" [(ngModel)]="nuevoItem.origen_destino" name="origen" maxlength="300" placeholder="Proveedor o destino" class="form-input">
+              <small>El responsable se toma de tu sesión.</small>
             </div>
             <div class="form-group">
               <label>Estado de Validación Inicial</label>
@@ -167,9 +175,9 @@
             <input type="text" [(ngModel)]="nuevoItem.observaciones" name="observaciones" placeholder="Ej. Factura FE-9842 / Carga en perfecto estado" class="form-input">
           </div>
 
-          <div class="modal-footer">
+          <p *ngIf="errorFormulario" role="alert">{{ errorFormulario }}</p><div class="modal-footer">
             <button type="button" class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
-            <button type="submit" class="btn-primary">Guardar Registro</button>
+            <button type="submit" class="btn-primary" [disabled]="guardando || cargandoProductos || !productoSeleccionado">{{ guardando ? 'Guardando…' : 'Guardar Registro' }}</button>
           </div>
         </form>
       </div>

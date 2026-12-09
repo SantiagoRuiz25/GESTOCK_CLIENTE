@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   OnDestroy,
@@ -15,6 +15,8 @@ interface EmpresaPanel {
   id: number;
   nombre: string;
 }
+
+interface BodegaPanel { id_bodega: number; nombre: string; id_empresa: number | null; }
 
 interface AlertaPanel {
   id: number;
@@ -44,6 +46,8 @@ interface ResumenPanel {
   ocupacion_porcentaje: number | null;
   usuarios_activos: number;
   empresas_activas: EmpresaPanel[];
+  bodegas_disponibles: BodegaPanel[];
+  bodegas_sin_empresa: number;
   alertas_stock: AlertaPanel[];
   ultimos_movimientos: MovimientoPanel[];
 }
@@ -62,6 +66,8 @@ export class PanelComponent implements OnInit, OnDestroy {
 
   readonly resumen = signal<ResumenPanel | null>(null);
   readonly empresaId = signal<number | null>(null);
+  readonly bodegaId = signal<number | null>(null);
+  readonly bodegaSeleccionada = computed(()=>this.resumen()?.bodegas_disponibles.find(b=>b.id_bodega===this.bodegaId()));
   readonly cargando = signal(false);
   readonly error = signal('');
 
@@ -86,10 +92,17 @@ export class PanelComponent implements OnInit, OnDestroy {
   cambiarEmpresa(valor: string): void {
     const id = Number(valor);
     const empresas = this.resumen()?.empresas_activas ?? [];
-    if (!empresas.some((empresa) => empresa.id === id)) return;
-    if (id === this.empresaId()) return;
+    if (id !== 0 && !empresas.some((empresa) => empresa.id === id)) return;
+    if ((id || null) === this.empresaId()) return;
+    this.bodegaId.set(null);
+    this.guardarSeleccion(id || null);
+    this.cargarResumen();
+  }
 
-    this.guardarSeleccion(id);
+  cambiarBodega(valor:string):void {
+    const id=Number(valor);
+    if(id!==0 && !this.resumen()?.bodegas_disponibles.some(b=>b.id_bodega===id))return;
+    this.bodegaId.set(id||null);
     this.cargarResumen();
   }
 
@@ -99,20 +112,20 @@ export class PanelComponent implements OnInit, OnDestroy {
     this.cargando.set(true);
 
     this.peticion = this.http
-      .get<{ Data: ResumenPanel }>('/v1/panel/resumen')
+      .get<{ Data: ResumenPanel }>('/v1/panel/resumen', {params:{empresa_id:this.empresaId()??0,bodega_id:this.bodegaId()??0}})
       .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
         next: ({ Data }) => {
           this.resumen.set(Data);
 
-          const seleccionValida = Data.empresas_activas.some(
-            (empresa) => empresa.id === this.empresaId(),
-          );
-          if (!seleccionValida) {
-            this.guardarSeleccion(Data.empresas_activas[0]?.id ?? null);
-          }
         },
-        error: () => {
+        error: (err: HttpErrorResponse) => {
+          if(err.status===404 && (this.empresaId()!==null || this.bodegaId()!==null)){
+            this.bodegaId.set(null);this.guardarSeleccion(null);
+            // El finalize de la petición anterior debe terminar antes de la nueva.
+            queueMicrotask(()=>this.cargarResumen());
+            return;
+          }
           this.error.set('No se pudo actualizar el resumen del Panel.');
         },
       });

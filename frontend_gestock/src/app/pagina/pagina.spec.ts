@@ -1,71 +1,131 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-
-// `vi.hoisted` corre ANTES de que se resuelvan los imports de arriba, que es
-// justo lo que hace falta: GSAP con ScrollTrigger y Three.js consultan
-// `matchMedia` al cargarse el módulo, y jsdom no lo implementa. Poner el stub
-// en un `beforeEach` arrive demasiado tarde y la suite moría con
-// `_win.matchMedia is not a function` antes de llegar al primer `it`.
-vi.hoisted(() => {
-  if (typeof globalThis.matchMedia !== 'function') {
-    Object.defineProperty(globalThis, 'matchMedia', {
-      writable: true,
-      configurable: true,
-      value: (query: string) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        dispatchEvent: () => false,
-      }),
-    });
-  }
-});
-
+import { AuthService } from '../services/auth';
 import { PaginaComponent } from './pagina';
-import { SessionService } from '../core/services/session.service';
 
 describe('PaginaComponent', () => {
-  let component: PaginaComponent;
   let fixture: ComponentFixture<PaginaComponent>;
-  let routerMock: { navigate: ReturnType<typeof vi.fn> };
+  let component: PaginaComponent;
+  let router: { navigate: ReturnType<typeof vi.fn> };
+  let auth: {
+    estaAutenticado: ReturnType<typeof vi.fn>;
+    obtenerRutaInicialPorRol: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
-    routerMock = {
-      navigate: vi.fn(),
+    router = { navigate: vi.fn().mockResolvedValue(true) };
+    auth = {
+      estaAutenticado: vi.fn().mockReturnValue(false),
+      obtenerRutaInicialPorRol: vi.fn().mockReturnValue('/app/panel'),
     };
-
     await TestBed.configureTestingModule({
       imports: [PaginaComponent],
-      providers: [{ provide: Router, useValue: routerMock }],
+      providers: [
+        { provide: Router, useValue: router },
+        { provide: AuthService, useValue: auth },
+      ],
     }).compileComponents();
-
     fixture = TestBed.createComponent(PaginaComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    await fixture.whenStable();
   });
 
-  it('debe crearse el componente', () => {
-    expect(component).toBeTruthy();
+  it('navega el carrusel circular de funcionalidades sin cambiar de ruta', () => {
+    expect(component.carruselVisible[0].titulo).toBe('Empresas');
+    fixture.nativeElement.querySelector('[aria-label="Siguiente"]').click();
+    fixture.detectChanges();
+    expect(component.carruselVisible[0].titulo).toBe('Bodegas');
+    component.moverCarrusel(-1);
+    component.moverCarrusel(-1);
+    expect(component.carruselVisible[0].titulo).toBe('Usuarios');
+    expect(fixture.nativeElement.textContent).not.toMatch(/MQTT|IoT|ESP32|RFID|sensores/i);
   });
 
-  it('debe enviar a /auth si no hay sesión iniciada', () => {
-    // Sin sesión, `irAlSistema` debe llevar al login, no a la zona privada.
+  it('avanza automáticamente, respeta pausa y libera el temporizador', () => {
+    fixture.destroy();
+    vi.useFakeTimers();
+    try {
+      fixture = TestBed.createComponent(PaginaComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component.indiceCarrusel).toBe(0);
+      vi.advanceTimersByTime(4000);
+      expect(component.indiceCarrusel).toBe(1);
+      component.carruselHover = true;
+      vi.advanceTimersByTime(4000);
+      expect(component.indiceCarrusel).toBe(1);
+      component.carruselHover = false;
+      component.alternarCarrusel();
+      vi.advanceTimersByTime(4000);
+      expect(component.indiceCarrusel).toBe(1);
+      component.alternarCarrusel();
+      vi.advanceTimersByTime(4000);
+      expect(component.indiceCarrusel).toBe(2);
+      fixture.destroy();
+      vi.advanceTimersByTime(8000);
+      expect(component.indiceCarrusel).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('presenta los seis módulos, preguntas y datos de ejemplo identificados', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.module-card').length).toBe(6);
+    expect(el.querySelectorAll('details').length).toBe(7);
+    expect(el.textContent).toContain('Datos de ejemplo');
+  });
+
+  it('lleva al login al usuario sin sesión desde el botón principal', () => {
+    fixture.nativeElement.querySelector('.hero-actions button').click();
+    expect(router.navigate).toHaveBeenCalledWith(['/auth/login']);
+  });
+
+  it('redirige al módulo permitido para un usuario autenticado', () => {
+    auth.estaAutenticado.mockReturnValue(true);
+    auth.obtenerRutaInicialPorRol.mockReturnValue('/app/recepcion/recepcion-mercancias');
     component.irAlSistema();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/auth']);
+    expect(router.navigate).toHaveBeenCalledWith(['/app/recepcion/recepcion-mercancias']);
   });
 
-  it('debe ir a /app si el usuario está autenticado', () => {
-    const sesion = TestBed.inject(SessionService);
-    // Login en modo demo (`useMockApi`), que es lo que hay en test.
-    sesion.login('admin@gestock.com', '123').subscribe();
+  it('navega entre secciones sin modificar el hash de la URL', () => {
+    const seccion = fixture.nativeElement.querySelector('#soluciones') as HTMLElement;
+    const scroll = vi.fn();
+    Object.defineProperty(seccion, 'scrollIntoView', { value: scroll });
+    component.menuAbierto = true;
+    component.irASeccion('soluciones');
+    expect(scroll).toHaveBeenCalled();
+    expect(component.menuAbierto).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
 
-    component.irAlSistema();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/app']);
+  it('abre y cierra el menú móvil', () => {
+    const boton = fixture.nativeElement.querySelector('.mobile-toggle') as HTMLButtonElement;
+    boton.click();
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.nav').classList.contains('open')).toBe(true);
+    boton.click();
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+  });
 
-    sesion.logout({ navegar: false });
+  it('requiere las tres respuestas y prepara un borrador de WhatsApp sin enviar datos', async () => {
+    expect(fixture.nativeElement.querySelector('.proposal-form button').disabled).toBe(true);
+    component.prioridad = 'Alertas de stock automáticas';
+    component.frecuencia = 'Productos agotados';
+    component.equipo = 'Varias bodegas';
+    component.propuesta = 'Exportación & alertas';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const link = fixture.nativeElement.querySelector('.proposal-form a') as HTMLAnchorElement;
+    expect(link).toBeTruthy();
+    const url = new URL(link.href);
+    expect(url.hostname).toBe('wa.me');
+    expect(url.pathname).toBe('/573106863660');
+    expect(url.searchParams.get('text')).toContain('Exportación & alertas');
+    expect(url.searchParams.get('text')).toContain('Varias bodegas');
+    expect(link.target).toBe('_blank');
   });
 });

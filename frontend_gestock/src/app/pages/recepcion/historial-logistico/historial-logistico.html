@@ -8,12 +8,14 @@
     
     <!-- Botón Único de Exportación (HU043) -->
     <div class="report-actions">
-      <button class="btn-export" (click)="exportarReporte()">
-        📊 Exportar
+      <button class="btn-export" (click)="exportarReporte()" [disabled]="exportando || cargando || !!error || !movimientosFiltrados.length">
+        {{ exportando ? 'Generando Excel…' : '📊 Exportar Excel' }}
       </button>
     </div>
   </div>
 
+  <p *ngIf="avisoExportacion" class="export-ok" role="status">{{ avisoExportacion }}</p>
+  <p *ngIf="errorExportacion" class="export-error" role="alert">{{ errorExportacion }}</p>
   <!-- Barra de Filtros Avanzada (HU042) -->
   <div class="filters-card">
     <div class="filter-group">
@@ -45,9 +47,7 @@
       <label>Responsable</label>
       <select [(ngModel)]="filtroResponsable" class="form-control">
         <option value="Todos los usuarios">Todos los usuarios</option>
-        <option value="Maicol Nore">Maicol Nore</option>
-        <option value="Carlos Pérez">Carlos Pérez</option>
-        <option value="Ana Gómez">Ana Gómez</option>
+        <option *ngFor="let nombre of responsables" [value]="nombre">{{ nombre }}</option>
       </select>
     </div>
 
@@ -56,6 +56,8 @@
     </div>
   </div>
 
+  <p *ngIf="cargando">Cargando historial...</p>
+  <p *ngIf="error" role="alert">{{ error }} <button (click)="cargar()">Reintentar</button></p>
   <!-- Tabla de Visualización (HU041) -->
   <div class="table-card">
     <div class="table-responsive">
@@ -68,7 +70,7 @@
             <th>Producto</th>
             <th>Cantidad</th>
             <th>Responsable</th>
-            <th>Origen / Destino</th>
+            <th>Origen / Destino</th><th>Bodega</th><th>Estado</th>
           </tr>
         </thead>
         <tbody>
@@ -84,13 +86,13 @@
                 {{ item.tipoMovimiento }}
               </span>
             </td>
-            <td class="font-weight-bold">{{ item.producto }}</td>
+            <td class="font-weight-bold">{{ item.sku }} · {{ item.producto }}</td>
             <td>{{ item.cantidad }}</td>
             <td>{{ item.responsable }}</td>
-            <td>{{ item.destinoOrigen }}</td>
+            <td>{{ item.destinoOrigen }}</td><td>{{ item.bodega }}</td><td>{{ item.estado }}</td>
           </tr>
-          <tr *ngIf="movimientosFiltrados.length === 0">
-            <td colspan="7" class="text-center empty-state">
+          <tr *ngIf="!cargando && !error && movimientosFiltrados.length === 0">
+            <td colspan="9" class="text-center empty-state">
               No se encontraron registros logísticos en el rango de fechas o filtros seleccionados.
             </td>
           </tr>

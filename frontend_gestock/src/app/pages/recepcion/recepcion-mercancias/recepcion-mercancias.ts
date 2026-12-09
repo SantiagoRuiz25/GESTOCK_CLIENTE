@@ -1,164 +1,81 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
-interface RecepcionItem {
-  id: string;
-  fecha: string;
-  sku: string;
-  producto: string;
-  cantidad: number;
-  tipo: 'ENTRADA' | 'SALIDA';
-  motivo: string;
-  responsable: string;
-  observaciones: string;
-  estado: 'Validado' | 'Discrepancia';
-}
+import { Movimiento, NuevoMovimiento, ProductoMovimiento, MovimientosService } from '../../../core/services/movimientos.service';
 
 @Component({
-  selector: 'app-recepcion-mercancias',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './recepcion-mercancias.html',
-  styleUrls: ['./recepcion-mercancias.css']
+  selector:'app-recepcion-mercancias', standalone:true,
+  imports:[CommonModule, FormsModule],
+  templateUrl:'./recepcion-mercancias.html', styleUrls:['./recepcion-mercancias.css']
 })
 export class RecepcionMercanciasComponent implements OnInit {
-  
-  filtroTipo: string = 'TODOS';
-  filtroEstado: string = 'TODOS';
-  listaRecepciones: RecepcionItem[] = [];
-
-  menuAccionesAbierto: boolean = false;
-  modalActivo: boolean = false;
-  modalTitulo: string = '';
-
-  nuevoItem: RecepcionItem = {
-    id: '',
-    fecha: '',
-    sku: '',
-    producto: '',
-    cantidad: 1,
-    tipo: 'ENTRADA',
-    motivo: 'Compra',
-    responsable: '',
-    observaciones: '',
-    estado: 'Validado'
-  };
-
-  ngOnInit() {
-    const datosGuardados = localStorage.getItem('gestock_movimientos');
-    if (datosGuardados) {
-      try {
-        this.listaRecepciones = JSON.parse(datosGuardados);
-      } catch (e) {
-        console.error('Error al parsear localStorage:', e);
-        this.generarDatosMultinacional();
-      }
-    } else {
-      this.generarDatosMultinacional();
-    }
+  private api=inject(MovimientosService);
+  private cd=inject(ChangeDetectorRef);
+  filtroTipo='TODOS'; filtroEstado='TODOS';
+  listaRecepciones:Movimiento[]=[];
+  productos:ProductoMovimiento[]=[];
+  menuAccionesAbierto=false; modalActivo=false; modalTitulo='';
+  cargando=false; guardando=false; cargandoProductos=false; error=''; errorFormulario='';
+  aviso='';
+  nuevoItem:NuevoMovimiento=this.formulario('Entrada');
+  private formulario(tipo:'Entrada'|'Salida'):NuevoMovimiento {
+    return {codigo:'',tipo,cantidad:1,motivo:tipo==='Entrada'?'Compra':'Venta',observaciones:'',
+      estado:'Validado',origen_destino:'',solicitud_id:''};
   }
-
-  generarDatosMultinacional() {
-    const productosBase = [
-      { sku: 'SKU-LP-01', desc: 'Laptop Enterprise 15" i7' },
-      { sku: 'SKU-SR-02', desc: 'Servidor Rack 2U Xeon' },
-      { sku: 'SKU-SW-03', desc: 'Switch Core 24 Puertos' },
-      { sku: 'SKU-MN-04', desc: 'Monitor UltraWide 34"' },
-      { sku: 'SKU-TC-05', desc: 'Teclado Mecánico RGB Pro' }
-    ];
-    const motivos = ['Compra', 'Venta', 'Devolución', 'Transferencia', 'Ajuste'];
-    const responsables = ['Carlos Mendoza', 'Ana María Gómez', 'Luis Fernando Díaz', 'Diana Sofía R.', 'Roberto Carlos Pérez'];
-    const tipos: ('ENTRADA' | 'SALIDA')[] = ['ENTRADA', 'SALIDA'];
-    const estados: ('Validado' | 'Discrepancia')[] = ['Validado', 'Validado', 'Discrepancia'];
-
-    for (let i = 1; i <= 15; i++) {
-      const p = productosBase[Math.floor(Math.random() * productosBase.length)];
-      const tipo = tipos[Math.floor(Math.random() * tipos.length)];
-      const estado = estados[Math.floor(Math.random() * estados.length)];
-      const motivo = motivos[Math.floor(Math.random() * motivos.length)];
-      const resp = responsables[Math.floor(Math.random() * responsables.length)];
-
-      this.listaRecepciones.push({
-        id: `MOV-2026-${8000 + i}`,
-        fecha: `2026-08-25 ${String(Math.floor(Math.random() * 10) + 8).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`,
-        sku: p.sku,
-        producto: `${p.desc} (Lote #${i})`,
-        cantidad: Math.floor(Math.random() * 100) + 5,
-        tipo: tipo,
-        motivo: motivo,
-        responsable: resp,
-        observaciones: `Factura/Remisión #FAC-${9000 + i} - OK`,
-        estado: estado
-      });
-    }
-    this.sincronizarStorage();
-  }
-
-  sincronizarStorage() {
-    localStorage.setItem('gestock_movimientos', JSON.stringify(this.listaRecepciones));
-  }
-
-  get recepcionesFiltradas(): RecepcionItem[] {
-    return this.listaRecepciones.filter(item => {
-      const cumpleTipo = this.filtroTipo === 'TODOS' || item.tipo === this.filtroTipo;
-      const cumpleEstado = this.filtroEstado === 'TODOS' || item.estado === this.filtroEstado;
-      return cumpleTipo && cumpleEstado;
+  ngOnInit(){this.cargar();}
+  cargar(){
+    this.cargando=true;this.error='';
+    this.api.listar().subscribe({
+      next: lista=>{this.listaRecepciones=lista;this.cargando=false;this.cd.markForCheck();},
+      error: e=>{this.error=e.message || 'No se pudieron consultar los movimientos';this.cargando=false;this.cd.markForCheck();}
     });
   }
-
-  filtrarPorTipo(tipo: string) {
-    this.filtroTipo = tipo;
+  get recepcionesFiltradas(){
+    return this.listaRecepciones.filter(item=>(this.filtroTipo==='TODOS'||item.tipo.toUpperCase()===this.filtroTipo)
+      && (this.filtroEstado==='TODOS'||item.estado===this.filtroEstado));
   }
-
-  toggleMenuAcciones() {
-    this.menuAccionesAbierto = !this.menuAccionesAbierto;
+  get productoSeleccionado(){
+    return this.productos.find(p=>p.codigo===this.nuevoItem.codigo.trim());
   }
-
-  abrirFormulario(tipo: 'ENTRADA' | 'SALIDA') {
-    this.menuAccionesAbierto = false;
-    const ahora = new Date();
-    const fechaStr = ahora.toISOString().slice(0, 10) + ' ' + ahora.toTimeString().slice(0, 5);
-    
-    this.nuevoItem = {
-      id: tipo === 'ENTRADA' ? `IN-2026-${Math.floor(Math.random() * 900) + 1000}` : `OUT-2026-${Math.floor(Math.random() * 900) + 1000}`,
-      fecha: fechaStr,
-      sku: '',
-      producto: '',
-      cantidad: 1,
-      tipo: tipo,
-      motivo: tipo === 'ENTRADA' ? 'Compra' : 'Venta',
-      responsable: '',
-      observaciones: '',
-      estado: 'Validado'
-    };
-    this.modalTitulo = tipo === 'ENTRADA' ? 'Registrar Nueva Entrada de Mercancía' : 'Registrar Nuevo Despacho / Salida';
-    this.modalActivo = true;
+  filtrarPorTipo(tipo:string){this.filtroTipo=tipo;}
+  toggleMenuAcciones(){this.menuAccionesAbierto=!this.menuAccionesAbierto;}
+  abrirFormulario(tipo:'ENTRADA'|'SALIDA'){
+    this.menuAccionesAbierto=false;this.errorFormulario='';this.aviso='';
+    this.nuevoItem=this.formulario(tipo==='ENTRADA'?'Entrada':'Salida');
+    this.modalTitulo='Registrar movimiento de mercancía';
+    this.modalActivo=true;this.productos=[];this.cargandoProductos=true;
+    this.api.productos().subscribe({
+      next:p=>{this.productos=p;this.cargandoProductos=false;this.cd.markForCheck();},
+      error:e=>{this.errorFormulario=e.message||'No se pudieron consultar los productos';this.cargandoProductos=false;this.cd.markForCheck();}
+    });
   }
-
-  cerrarModal() {
-    this.modalActivo = false;
-  }
-
-  guardarMovimiento() {
-    if (!this.nuevoItem.sku || !this.nuevoItem.producto || !this.nuevoItem.responsable) {
-      alert('Por favor complete los campos obligatorios.');
-      return;
+  cerrarModal(){if(!this.guardando)this.modalActivo=false;}
+  guardarMovimiento(){
+    if(this.guardando)return;
+    const p=this.productoSeleccionado;
+    if(!p||!Number.isInteger(this.nuevoItem.cantidad)||this.nuevoItem.cantidad<1){
+      this.errorFormulario='Selecciona un producto existente e indica una cantidad entera positiva.';return;
     }
-
-    this.listaRecepciones.unshift({ ...this.nuevoItem });
-
-    this.sincronizarStorage();
-
-    console.log('%c[GESTOCK] Nuevo Movimiento Registrado (JSON):', 'color: #38bdf8; font-weight: bold;');
-    console.log(JSON.stringify(this.nuevoItem, null, 2));
-
-    this.modalActivo = false;
+    if(this.nuevoItem.estado==='Validado'&&this.nuevoItem.tipo==='Salida'&&this.nuevoItem.cantidad>p.stock){
+      this.errorFormulario='Stock insuficiente.';return;
+    }
+    this.guardando=true;this.errorFormulario='';
+    if(!this.nuevoItem.solicitud_id)this.nuevoItem.solicitud_id=crypto.randomUUID();
+    this.api.crear({...this.nuevoItem,codigo:p.codigo}).subscribe({
+      next: m=>{
+        this.guardando=false;this.modalActivo=false;
+        this.aviso=m.estado==='Validado'?'Movimiento guardado y stock actualizado.':'Discrepancia registrada sin modificar el stock.';
+        this.cargar();this.cd.markForCheck();
+      },
+      error:e=>{
+        this.guardando=false;this.errorFormulario=e.message||'No se pudo guardar el movimiento';
+        // Mantener el identificador al reintentar una petición de resultado incierto.
+        if(e.status>=400&&e.status<500&&e.status!==408)this.nuevoItem.solicitud_id='';
+        this.cd.markForCheck();
+      }
+    });
   }
-
-  generarInforme(item: RecepcionItem) {
-    console.log('%c[GESTOCK] Detalle del movimiento seleccionado:', 'color: #34d399; font-weight: bold;');
-    console.log(JSON.stringify(item, null, 2));
-    alert(`Detalle impreso en consola:\nSKU: ${item.sku}\nProducto: ${item.producto}`);
+  generarInforme(item:Movimiento){
+    alert('Movimiento '+item.id+'\n'+item.sku+' · '+item.producto+'\n'+item.tipo+' · '+item.cantidad+' unidades\nBodega: '+item.bodega+'\nResponsable: '+item.responsable+'\nEstado: '+item.estado+'\n'+item.observaciones);
   }
 }

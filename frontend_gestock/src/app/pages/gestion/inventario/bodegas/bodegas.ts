@@ -6,6 +6,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 
 interface Bodega {
   id: number;
+  id_empresa: number | null;
   nombre: string;
   codigo: string;
   ciudad: string;
@@ -43,18 +44,29 @@ export class BodegasComponent implements OnInit {
     direccion: '',
     responsable: '',
     telefono: '',
-    capacidad: 0
+    capacidad: 0,
+    id_empresa: null as number | null
   };
 
   private readonly http = inject(HttpClient);
   private readonly url = '/v1/bodega';
   readonly bodegas = signal<Bodega[]>([]);
+  readonly empresas = signal<{id:number,nombre:string,activo:boolean}[]>([]);
+  readonly errorEmpresas=signal('');
+  readonly cargandoEmpresas=signal(true);
+  nombreEmpresa(id:number|null):string {return this.empresas().find(e=>e.id===id)?.nombre ?? 'Sin empresa asignada';}
+  empresasFormulario(){return this.empresas().filter(e=>e.activo || e.id===this.nuevaBodega.id_empresa);}
+
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly errorListado = signal('');
   readonly errorFormulario = signal('');
 
   ngOnInit(): void {
+    this.http.get<{Data:{id:number,nombre:string,activo:boolean}[]}>('/v1/bodega/empresas')
+      .pipe(finalize(()=>this.cargandoEmpresas.set(false)))
+      .subscribe({next:r=>this.empresas.set(r.Data),error:()=>this.errorEmpresas.set('No se pudieron consultar las empresas.')});
+
     this.http.get<{ Data: BodegaApi[] }>(this.url)
       .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
@@ -77,6 +89,7 @@ export class BodegasComponent implements OnInit {
       responsable: bodega?.responsable ?? '',
       telefono: bodega?.telefono ?? '',
       capacidad: bodega?.capacidad ?? 0,
+      id_empresa: bodega?.id_empresa ?? null,
     };
     this.errorFormulario.set('');
     this.cerrarModalDetalle();
@@ -84,9 +97,9 @@ export class BodegasComponent implements OnInit {
   }
 
   crearBodega(form: NgForm): void {
-    if (form.invalid || this.guardando()) return;
+    if (form.invalid || this.guardando() || !this.nuevaBodega.id_empresa) return;
 
-    const { capacidad, ...campos } = this.nuevaBodega;
+    const { capacidad, codigo: _codigo, ...campos } = this.nuevaBodega;
     const datos = { ...campos, capacidad_maxima: capacidad };
     const id = this.idEnEdicion();
     const peticion = id === null

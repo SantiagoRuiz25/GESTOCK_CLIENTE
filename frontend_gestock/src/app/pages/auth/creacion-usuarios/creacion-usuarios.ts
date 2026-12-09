@@ -1,3 +1,5 @@
+import { correoValido, claveNuevaValida } from '../../../core/data/validacion-credenciales';
+import { RequisitosClaveComponent, ValidacionCorreoComponent } from '../../../core/components/validacion-credenciales.component';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,13 +12,15 @@ import { ApiError } from '../../../core/models/api.model';
 @Component({
   selector: 'app-creacion-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, RequisitosClaveComponent, ValidacionCorreoComponent],
   templateUrl: './creacion-usuarios.html',
   styleUrl: './creacion-usuarios.css',
 })
 export class CreacionUsuariosComponent {
   private readonly authService = inject(AuthService);
 
+  readonly correoValido = correoValido;
+  readonly claveNuevaValida = claveNuevaValida;
   readonly roles = ['Operario', 'Supervisor', 'Auditor', 'Técnico de Mantenimiento', 'Administrador'];
   nuevoUsuario = { nombre: '', correo: '', password: '', rol: this.roles[0] };
   readonly guardando = signal(false);
@@ -29,10 +33,8 @@ export class CreacionUsuariosComponent {
     this.mensaje.set('');
     this.errorMessage.set('');
     const { nombre, correo, password, rol } = this.nuevoUsuario;
-    const bytes = new TextEncoder().encode(password).length;
-
-    if (!nombre.trim() || !correo.trim() || bytes < 8 || bytes > 72) {
-      this.errorMessage.set('Ingresa un nombre, un correo y una contraseña de 8 a 72 bytes.');
+    if (!nombre.trim() || !correoValido(correo) || !claveNuevaValida(password)) {
+      this.errorMessage.set('Verifica el nombre, el formato del correo y los requisitos de la contraseña.');
       return;
     }
 

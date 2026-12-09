@@ -1,3 +1,5 @@
+import { validarCorreo, validarClaveNueva, claveNuevaValida } from '../../../core/data/validacion-credenciales';
+import { RequisitosClaveComponent, ValidacionCorreoComponent } from '../../../core/components/validacion-credenciales.component';
 import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -19,7 +21,7 @@ interface UsuarioGestion {
 @Component({
   selector: 'app-roles',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, RequisitosClaveComponent, ValidacionCorreoComponent],
   templateUrl: './roles-yusuarios.html',
   styleUrls: ['./roles-yusuarios.css']
 })
@@ -64,13 +66,13 @@ export class RolesUsuariosComponent implements OnInit {
   }));
   readonly nuevoUsuarioForm = this.fb.group({
     nombre: ['', [Validators.required, Validators.maxLength(200)]],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    email: ['', [Validators.required, validarCorreo]],
+    password: ['', [Validators.required, validarClaveNueva]],
     rol: ['Operario', Validators.required]
   });
   readonly editarForm = this.fb.group({
     nombre: ['', [Validators.required, Validators.maxLength(200)]],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, validarCorreo]],
     rol: ['', Validators.required]
   });
   readonly confirmarDesactivar = signal(false);
@@ -113,9 +115,8 @@ export class RolesUsuariosComponent implements OnInit {
   guardarNuevoUsuario(): void {
     if (this.nuevoUsuarioForm.invalid || this.guardando()) return;
     const datos = this.nuevoUsuarioForm.getRawValue();
-    const n = new TextEncoder().encode(datos.password).length;
-    if (n < 8 || n > 72 || !datos.nombre.trim()) {
-      this.error.set('Escribe un nombre y una contraseña de 8 a 72 bytes.'); return;
+    if (!claveNuevaValida(datos.password) || !datos.nombre.trim()) {
+      this.error.set('Escribe un nombre y cumple los requisitos de contraseña.'); return;
     }
     this.ejecutar(this.auth.registrarUsuario(datos).pipe(map(cuenta => {
       if (cuenta.activo !== false) throw new ApiError({status: 500, mensaje: 'La cuenta fue registrada sin confirmar el estado pendiente. Actualiza el MID y revisa la lista antes de reintentar.'});

@@ -57,6 +57,7 @@
           </div>
         </div>
 
+        <p>Empresa: {{nombreEmpresa(bodega.id_empresa)}}</p>
         <p>Capacidad máxima: {{ bodega.capacidad | number }} un.</p>
       </div>
     }
@@ -75,6 +76,17 @@
     </div>
     
     <form #f="ngForm" (ngSubmit)="crearBodega(f)" class="modal-form">
+      <div class="input-group full-width">
+        <label for="empresa-bodega" class="form-label">Empresa a la que pertenece</label>
+        <select id="empresa-bodega" name="id_empresa" [(ngModel)]="nuevaBodega.id_empresa" class="dark-input w-100" required>
+          <option [ngValue]="null" disabled>Selecciona una empresa activa</option>
+          @for(empresa of empresasFormulario();track empresa.id){
+            <option [ngValue]="empresa.id">{{empresa.nombre}}{{empresa.activo?'':' (inactiva)'}}</option>
+          }
+        </select>
+        <p *ngIf="cargandoEmpresas()" role="status">Cargando empresas...</p>
+        <p *ngIf="errorEmpresas()" role="alert">{{errorEmpresas()}}</p>
+      </div>
       <div class="input-group">
         <label class="form-label">Nombre de Bodega</label>
         <input type="text" [(ngModel)]="nuevaBodega.nombre" name="nombre" class="dark-input w-100" placeholder="Ej. Bodega Principal" required>
@@ -82,7 +94,7 @@
 
       <div class="input-group">
         <label class="form-label">Código</label>
-        <input type="text" [(ngModel)]="nuevaBodega.codigo" name="codigo" class="dark-input w-100" placeholder="Ej. BOD-004" required>
+        <input type="text" [value]="nuevaBodega.codigo || 'Se asigna al guardar'" class="dark-input w-100" readonly>
       </div>
 
       <div class="input-group">
@@ -113,7 +125,7 @@
       <div class="modal-actions">
         <button type="button" class="btn-cancelar" [disabled]="guardando()" (click)="mostrarModal.set(false)">Cancelar</button>
         <p *ngIf="errorFormulario()" role="alert">{{ errorFormulario() }}</p>
-        <button type="submit" class="btn-crear" [disabled]="f.invalid || guardando()">
+        <button type="submit" class="btn-crear" [disabled]="f.invalid || guardando() || !nuevaBodega.id_empresa || cargandoEmpresas() || !!errorEmpresas()">
           {{ guardando() ? 'Guardando…' : 'Guardar Bodega' }}
         </button>
       </div>
@@ -128,7 +140,8 @@
     <p>{{ bodega.direccion }}, {{ bodega.ciudad }}</p>
     <p>Responsable: {{ bodega.responsable }}</p>
     <p>Teléfono: {{ bodega.telefono }}</p>
-    <p>Capacidad máxima: {{ bodega.capacidad | number }} un.</p>
+    <p>Empresa: {{nombreEmpresa(bodega.id_empresa)}}</p>
+        <p>Capacidad máxima: {{ bodega.capacidad | number }} un.</p>
     <div class="modal-actions">
       <button type="button" class="btn-cancelar" [disabled]="desactivando()" (click)="cerrarModalDetalle()">Cerrar</button>
       <button type="button" class="btn-crear" [disabled]="desactivando()" (click)="abrirFormulario(bodega)">Editar</button>
