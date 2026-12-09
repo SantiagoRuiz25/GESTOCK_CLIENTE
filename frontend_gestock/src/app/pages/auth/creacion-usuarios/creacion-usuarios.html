@@ -17,8 +17,9 @@
       <div class="form-group">
         <label for="correo">Correo Electrónico</label>
         <div class="input-container">
-          <input type="email" id="correo" name="correo" [(ngModel)]="nuevoUsuario.correo" placeholder="usuario@gestock.com" required>
+          <input type="email" id="correo" name="correo" #correoCampo="ngModel" [(ngModel)]="nuevoUsuario.correo" placeholder="usuario@gestock.com" required>
         </div>
+        <app-validacion-correo [correo]="nuevoUsuario.correo" [mostrar]="!!(correoCampo.dirty || correoCampo.touched)"/>
       </div>
 
       <div class="form-group">
@@ -26,6 +27,7 @@
         <div class="input-container">
           <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" [(ngModel)]="nuevoUsuario.password" placeholder="••••••••" required>
         </div>
+        <app-requisitos-clave [clave]="nuevoUsuario.password"/>
       </div>
 
       <div class="form-group">
@@ -37,7 +39,7 @@
         </div>
       </div>
 
-      <button type="submit" [disabled]="guardando()" [attr.aria-busy]="guardando()" class="apple-btn-primary">
+      <button type="submit" [disabled]="guardando() || !nuevoUsuario.nombre.trim() || !correoValido(nuevoUsuario.correo) || !claveNuevaValida(nuevoUsuario.password)" [attr.aria-busy]="guardando()" class="apple-btn-primary">
         <span>{{ guardando() ? 'Creando usuario…' : 'Crear usuario' }}</span>
         <span class="btn-arrow">&rarr;</span>
       </button>

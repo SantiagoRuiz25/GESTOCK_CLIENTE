@@ -24,7 +24,7 @@ describe('CreacionUsuarios', () => {
     await fixture.whenStable();
   });
 
-  it('muestra la confirmación y libera el botón cuando termina la petición', async () => {
+  it('muestra la confirmación y deja el formulario vacío protegido', async () => {
     const boton: HTMLButtonElement = fixture.nativeElement.querySelector('button[type=submit]');
     boton.click();
     await fixture.whenStable();
@@ -32,7 +32,7 @@ describe('CreacionUsuarios', () => {
     respuesta.next({ id: 2, nombre: 'Usuario de prueba', email: 'prueba@example.test', rol: 'Operario' });
     respuesta.complete();
     await fixture.whenStable();
-    expect(boton.disabled).toBe(false);
+    expect(boton.disabled).toBe(true);
     expect(fixture.nativeElement.querySelector('[role=status]').textContent).toContain('Cuenta creada');
     expect(fixture.nativeElement.querySelector('#correo').value).toBe('');
   });

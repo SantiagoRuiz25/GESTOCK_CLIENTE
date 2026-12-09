@@ -387,3 +387,10 @@
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
 }
+.panel-actions-container { display:grid; grid-template-columns:auto minmax(155px, 230px); gap:.65rem; align-items:center; max-width:100%; }
+.panel-actions-container select { min-width: 165px; max-width:100%; }
+.panel-actions-container p { grid-column:1 / -1; margin:.25rem 0; font-size:.8rem; color:#94a3b8; }
+
+.panel-actions-container select { padding:6px 10px; color:#38bdf8; background:#162334; }
+.panel-actions-container select option { color:#e2e8f0; background:#162334; }
+@media(max-width:560px){.panel-actions-container{grid-template-columns:minmax(0,1fr);width:100%;}.panel-actions-container select{min-width:0;width:100%;}}

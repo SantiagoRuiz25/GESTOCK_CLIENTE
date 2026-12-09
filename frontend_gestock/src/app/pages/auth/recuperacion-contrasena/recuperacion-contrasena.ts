@@ -1,3 +1,5 @@
+import { correoValido, claveNuevaValida } from '../../../core/data/validacion-credenciales';
+import { RequisitosClaveComponent, ValidacionCorreoComponent } from '../../../core/components/validacion-credenciales.component';
 import { Component, ElementRef, ViewChild, HostListener, inject, signal, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +13,7 @@ import { ApiError } from '../../../core/models/api.model';
 @Component({
   selector: 'app-recuperacion-contrasena',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, RequisitosClaveComponent, ValidacionCorreoComponent],
   templateUrl: './recuperacion-contrasena.html',
   styleUrl: './recuperacion-contrasena.css'
 })
@@ -29,6 +31,8 @@ export class RecuperacionContrasenaComponent {
   private token = '';
   activeField: string | null = null;
 
+  readonly correoValido = correoValido;
+  readonly claveNuevaValida = claveNuevaValida;
   datosRecuperacion = {
     correo: '',
     codigo: '',
@@ -75,7 +79,7 @@ export class RecuperacionContrasenaComponent {
 
   solicitarRecuperacion(): void {
     const email = this.datosRecuperacion.correo.trim();
-    if (!email) {
+    if (!correoValido(email)) {
       this.error.set('Ingresa un correo electrónico válido.');
       return;
     }
@@ -102,9 +106,8 @@ export class RecuperacionContrasenaComponent {
 
   guardarNuevaPassword(): void {
     const { nuevaPassword, confirmarPassword } = this.datosRecuperacion;
-    const bytes = new TextEncoder().encode(nuevaPassword).length;
-    if (bytes < 8 || bytes > 72 || nuevaPassword !== confirmarPassword) {
-      this.error.set('Las contraseñas deben coincidir y ocupar entre 8 y 72 bytes.');
+    if (!claveNuevaValida(nuevaPassword) || nuevaPassword !== confirmarPassword) {
+      this.error.set('Cumple los requisitos de la contraseña y verifica que ambas coincidan.');
       return;
     }
     this.enviar(this.http.post<{ mensaje: string }>(`${this.url}/restablecer`, {

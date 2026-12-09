@@ -1,3 +1,5 @@
+import { correoValido } from '../../../core/data/validacion-credenciales';
+import { ValidacionCorreoComponent } from '../../../core/components/validacion-credenciales.component';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +13,7 @@ import { ApiError } from '../../../core/models/api.model';
 
 @Component({
   selector: 'app-verificar-correo',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ValidacionCorreoComponent],
   templateUrl: './verificar-correo.html',
   styleUrl: '../recuperacion-contrasena/recuperacion-contrasena.css',
 })
@@ -19,6 +21,7 @@ export class VerificarCorreoComponent {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly url = `${environment.authApiUrl}/auth/verificacion`;
+  readonly correoValido = correoValido;
   email = '';
   codigo = '';
   readonly cargando = signal(false);
@@ -27,6 +30,7 @@ export class VerificarCorreoComponent {
   readonly activada = signal(false);
 
   confirmar(): void {
+    if (!correoValido(this.email)) { this.error.set('Ingresa un correo electrónico válido.'); return; }
     if (!/^\d{6}$/.test(this.codigo.trim())) {
       this.error.set('Ingresa el código de seis dígitos.');
       return;
@@ -35,8 +39,8 @@ export class VerificarCorreoComponent {
   }
 
   reenviar(): void {
-    if (!this.email.trim()) {
-      this.error.set('Ingresa el correo registrado.');
+    if (!correoValido(this.email)) {
+      this.error.set('Ingresa un correo electrónico válido.');
       return;
     }
     this.enviar('reenviar', { email: this.email.trim() });

@@ -93,6 +93,12 @@ export class SessionService {
       );
   }
 
+  loginGoogle(credential: string, password: string): Observable<UsuarioSesion> {
+    return this.http.post<RespuestaLogin>(`${this.baseUrl}/auth/google/login`, {credential,password}).pipe(
+      tap(res => this.persistirSesion(res)), map(res => res.usuario)
+    );
+  }
+
   /**
    * Canjea el refresh token por un access token nuevo.
    *
