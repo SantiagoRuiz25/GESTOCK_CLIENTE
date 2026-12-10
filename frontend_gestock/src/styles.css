@@ -255,3 +255,48 @@ button:disabled {
   outline: 2px solid var(--gs-accent);
   outline-offset: -2px;
 }
+
+/* Sistema de diseño interno. No afecta la portada ni los formularios públicos. */
+.sofia-layout .content-container {font-size:14px;line-height:1.5;}
+.sofia-layout .content-container h1,
+.sofia-layout .content-container .section-header h2,
+.sofia-layout .content-container .header-section h2,
+.sofia-layout .content-container .titulos-cabecera h2,
+.sofia-layout .content-container .registro-header h2,
+.sofia-layout .content-container .bodegas-header h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(25px, 2.2vw, 36px);font-weight:600;letter-spacing:-.8px;line-height:1.16;
+  color:var(--gs-text);
+}
+.sofia-layout .content-container :where(input,select,textarea){font-family:inherit;color-scheme:light;max-width:100%;}
+.sofia-layout .content-container :where(button:not([class])){background:var(--gs-primary);border:1px solid var(--gs-primary);color:#fffdf8;padding:9px 17px;border-radius:9px;min-height:38px;width:fit-content;}
+.sofia-layout .content-container :where(button:not([class])):hover{background:var(--gs-primary-fuerte);}
+.sofia-layout .content-container :where(a){color:var(--gs-primary);}
+.sofia-layout :focus-visible{outline:2px solid #a44528;outline-offset:3px;}
+.sofia-layout .content-container :where([role="alert"]){overflow-wrap:anywhere;}
+.sofia-layout .content-container :where(.table-responsive,.tabla-responsiva,.table-container){max-width:100%;overflow-x:auto;}
+.sofia-layout .content-container :where(.gs-skeleton){background:var(--gs-surface-hover);}
+.sofia-layout .content-container :where(input[type="checkbox"],input[type="radio"]){accent-color:var(--gs-primary);}
+.sofia-layout .content-container :is(.inventario-layout,.registro-container,.contenedor-productos,.bodegas-container,.empresas-layout,.roles-container,.auditoria-container,.inventory-container,.historial-container,.page-container) {
+  background:transparent;min-height:0;padding:0;max-width:1440px;margin-inline:auto;width:100%;
+}
+.sofia-layout .content-container :is(.inventario-content) {min-width:0;}
+.sofia-layout .content-container :is(.form-card,.table-card,.table-container,.card-panel,.stat-card,.kpi-card,.bodega-card,.card-metrica,.apple-card,.history-card,.filters-card,.section-block) {
+  background:var(--gs-surface);border-color:var(--gs-border);border-radius:16px;box-shadow:var(--gs-sombra-sm);
+}
+.sofia-layout .content-container :is(.form-card,.apple-card,.history-card) {padding:clamp(16px,2vw,28px);}
+.sofia-layout .content-container :is(.inventario-nav,.tabs) {background:var(--gs-surface);border:1px solid var(--gs-border);box-shadow:var(--gs-sombra-sm);border-radius:12px;}
+.sofia-layout .content-container :is(.nav-tab.active,.tabs button.active) {background:var(--gs-primary);color:#fffdf8;box-shadow:none;}
+.sofia-layout .content-container :is(.btn-primary,.btn-submit,.btn-primary-action,.btn-nueva,.btn-action,.btn-exportar,.btn-export) {border-radius:10px;box-shadow:none;}
+.sofia-layout .content-container :is(.btn-primary,.btn-submit,.btn-primary-action,.btn-nueva,.btn-action,.btn-exportar,.btn-export):hover:not(:disabled){filter:brightness(.94);}
+.sofia-layout .content-container :is(.stat-card p,.kpi-value){font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.sofia-layout .content-container :is(.table-container,.table-card,.tabla-responsiva){overflow:auto;}
+.sofia-layout .content-container :is(th){letter-spacing:.035em;}
+.sofia-layout .content-container :is(.form-grid,.grid-layout,.panel-grid,.stats-section,.bodegas-grid,.stats-grid,.kpi-grid)>*{min-width:0;}
+.sofia-layout .content-container :is(.warning-msg,.subtext.warning){color:var(--gs-aviso);}
+.sofia-layout .content-container :is(.dark-input,.form-control,.form-input,.form-textarea):focus-visible{outline:2px solid var(--gs-primary);outline-offset:2px;}
+@media(max-width:700px){
+  .sofia-layout .content-container :is(.panel-grid,.form-grid,.grid-layout,.bodegas-grid,.stats-grid,.kpi-grid,.metricas-grid){grid-template-columns:minmax(0,1fr);}
+  .sofia-layout .content-container .form-grid>*{grid-column:1 / -1;}
+  .sofia-layout .content-container :is(.section-header,.header-section,.empresas-header,.bodegas-header,.cabecera-productos){flex-wrap:wrap;gap:12px;}
+}

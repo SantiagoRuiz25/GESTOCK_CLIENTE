@@ -11,39 +11,20 @@
       <ul>
         <li>Indicadores por empresa y bodega</li>
         <li>Inventario y trazabilidad</li>
-        <li>Acceso según tus permisos</li>
+        <li>Correo verificado al crear tu cuenta</li>
+        <li>Permisos y trazabilidad por empresa</li>
       </ul>
     </div>
     <div class="story-footer">GESTOCK · Gestión de inventarios</div>
   </aside>
   <main class="login-main">
     <div class="login-card">
-      <button type="button" class="btn-back" routerLink="/">← Volver al inicio</button>
+      
       <div class="auth-brand mobile-brand"><span>g.</span> gestock.</div>
-      <p class="eyebrow">BIENVENIDO A GESTOCK</p>
-      <h2>Iniciar sesión</h2>
-      <p class="subtitle">Elige cómo quieres acceder a tu cuenta.</p>
-      <div class="access-tabs" aria-label="Método de acceso">
-        <button
-          type="button"
-          [class.selected]="!modoGoogle"
-          [attr.aria-pressed]="!modoGoogle"
-          [disabled]="isLoading"
-          (click)="elegirModo(false)"
-        >
-          Correo y contraseña
-        </button>
-        <button
-          type="button"
-          [class.selected]="modoGoogle"
-          [attr.aria-pressed]="modoGoogle"
-          [disabled]="isLoading"
-          (click)="elegirModo(true)"
-        >
-          Administrador · Google
-        </button>
-      </div>
-      <form [formGroup]="loginForm" (ngSubmit)="procesarLogin()" [hidden]="modoGoogle">
+      <p class="eyebrow">ACCESO A TU CUENTA</p>
+      <h2>Bienvenido de nuevo</h2>
+      <p class="subtitle">Ingresa con tu cuenta para continuar.</p>
+      <form [formGroup]="loginForm" (ngSubmit)="procesarLogin()">
         <label for="email">Correo electrónico</label>
         <input
           id="email"
@@ -56,7 +37,7 @@
           [correo]="loginForm.controls.email.value"
           [mostrar]="loginForm.controls.email.dirty || loginForm.controls.email.touched"
         />
-        <label for="password">Contraseña</label>
+        <div class="password-label"><label for="password">Contraseña</label><a class="forgot-link" routerLink="/auth/recuperar-contrasena">¿Olvidaste tu contraseña?</a></div>
         <div class="password-wrap">
           <input
             id="password"
@@ -73,46 +54,17 @@
           </button>
         </div>
         <app-requisitos-clave [clave]="loginForm.controls.password.value" [nueva]="false" />
-        <a class="forgot-link" routerLink="/auth/recuperar-contrasena">¿Olvidaste tu contraseña?</a>
         <button class="btn-submit" type="submit" [disabled]="loginForm.invalid || isLoading">
-          {{ isLoading ? 'Ingresando…' : 'Acceder a la plataforma →' }}
+          {{ isLoading ? 'Ingresando…' : 'Ingresar →' }}
         </button>
       </form>
-      <section class="google-section" [hidden]="!modoGoogle">
-        <p class="admin-note">
-          Acceso reservado a administradores activos. Google no crea cuentas ni cambia permisos.
-        </p>
-        <label for="google-password">Contraseña de GESTOCK (solo primera vinculación)</label>
-        <input
-          id="google-password"
-          type="password"
-          [(ngModel)]="googlePassword"
-          autocomplete="current-password"
-          placeholder="Opcional si ya vinculaste tu cuenta"
-          [disabled]="isLoading"
-        />
-        <p class="support-note">
-          Usa la cuenta de Google cuyo correo coincida con tu cuenta administradora de GESTOCK.
-        </p>
-        @if (googleCargando) {
-          <p role="status">Preparando acceso seguro…</p>
-        }
-        <div #googleButton class="google-button" [hidden]="!googleListo"></div>
-        @if (!googleCargando && !googleListo && !isLoading) {
-          <button class="btn-outline" type="button" (click)="prepararGoogle()">
-            Preparar acceso con Google
-          </button>
-        }
-        @if (isLoading) {
-          <p role="status">Verificando cuenta…</p>
-        }
-      </section>
       @if (errorMessage) {
         <p class="error-msg" role="alert">{{ errorMessage }}</p>
       }
       <div class="login-footer">
-        <a routerLink="/auth/verificar-correo">Activar mi cuenta</a
-        ><span>Acceso gestionado por tu administrador.</span>
+        <span>¿No tienes cuenta?</span>
+        <button type="button" class="btn-outline" routerLink="/auth/registro" [disabled]="isLoading">Crear cuenta</button>
+        <button type="button" class="btn-back" routerLink="/">← Volver al inicio</button>
       </div>
     </div>
   </main>

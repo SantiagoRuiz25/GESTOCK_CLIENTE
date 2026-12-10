@@ -1,4 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+import { Component, OnInit, inject, DestroyRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -24,87 +27,29 @@ export class ReportesComponent implements OnInit {
   bodegaExpandidaId: number | null = null;
   mostrarModalConfirmacion: boolean = false;
 
-  // Datos
-  kpis: KpiResumen = {
-    valorTotal: 52496,
-    costeTotal: 34436,
-    margenGanancia: 18060,
-    porcentajeMargen: 34.4
-  };
-
-  categorias: CategoriaReporte[] = [
-    { nombre: 'Electrónica', cantidadProductos: 8, totalValor: 34259, porcentaje: 63.4, colorHex: '#007bff' },
-    { nombre: 'Mobiliario', cantidadProductos: 4, totalValor: 7710, porcentaje: 14.7, colorHex: '#ffc107' },
-    { nombre: 'Periférico', cantidadProductos: 4, totalValor: 7369, porcentaje: 14.0, colorHex: '#28a745' },
-    { nombre: 'Herramientas', cantidadProductos: 2, totalValor: 1372, porcentaje: 4.4, colorHex: '#dc3545' },
-    { nombre: 'Limpieza', cantidadProductos: 1, totalValor: 828, porcentaje: 1.6, colorHex: '#9c27b0' }
-  ];
-
-  movimientosKpi: MovimientosResumen = {
-    totalEntradas: 130,
-    totalSalidas: 25
-  };
-
-  productosMovimiento: ProductoMovimiento[] = [
-    { nombre: 'Resma de Papel A4 500h', sku: 'PAPEL-A4-500', entradas: 100, salidas: 0, balance: 100 },
-    { nombre: 'Batería Portátil 20000mAh', sku: 'BAT-POR-20K', entradas: 20, salidas: 0, balance: 20 },
-    { nombre: 'Mouse Inalámbrico Logitech', sku: 'MOU-LOG-001', entradas: 0, salidas: 12, balance: -12 },
-    { nombre: 'Laptop Dell Inspiron 15', sku: 'LAP-DEL-001', entradas: 0, salidas: 5, balance: -5 }
-  ];
-
-  bodegas: BodegaReporte[] = [
-    { 
-      id: 1, 
-      nombre: 'Bodega Principal', 
-      ubicacion: 'Zona Norte', 
-      estado: 'Activa', 
-      cantidadProductos: 120, 
-      valorTotal: 32500, 
-      porcentajeValorTotal: 61.9,
-      responsable: 'Carlos Mendoza',
-      direccion: 'Calle 10 # 15-30, Zona Industrial',
-      capacidadOcupada: 78,
-      topProductos: [
-        { nombre: 'Laptop Dell Inspiron 15', stock: 15, valor: 12500 },
-        { nombre: 'Monitor LG 27"', stock: 30, valor: 9000 },
-        { nombre: 'Teclado Mecánico RGB', stock: 45, valor: 4500 }
-      ]
-    },
-    { 
-      id: 2, 
-      nombre: 'Bodega Secundaria', 
-      ubicacion: 'Zona Sur', 
-      estado: 'Activa', 
-      cantidadProductos: 45, 
-      valorTotal: 12000, 
-      porcentajeValorTotal: 22.8,
-      responsable: 'Ana María Gómez',
-      direccion: 'Carrera 40 # 22-05',
-      capacidadOcupada: 42,
-      topProductos: [
-        { nombre: 'Escritorio Ergonómico', stock: 10, valor: 6000 },
-        { nombre: 'Silla de Oficina Ejecutiva', stock: 12, valor: 4200 }
-      ]
-    },
-    { 
-      id: 3, 
-      nombre: 'Almacén Central', 
-      ubicacion: 'Centro', 
-      estado: 'Activa', 
-      cantidadProductos: 25, 
-      valorTotal: 7996, 
-      porcentajeValorTotal: 15.3,
-      responsable: 'Jorge Luis Pérez',
-      direccion: 'Avenida Bolivar # 8-12',
-      capacidadOcupada: 25,
-      topProductos: [
-        { nombre: 'Resma de Papel A4', stock: 200, valor: 1500 },
-        { nombre: 'Toner Impresora HP', stock: 15, valor: 3200 }
-      ]
-    }
-  ];
-
-  ngOnInit(): void {}
+  private http=inject(HttpClient);
+  private destroy=inject(DestroyRef);
+  private cd=inject(ChangeDetectorRef);
+  cargando=true;
+  error='';
+  kpis:KpiResumen={valorTotal:0,costeTotal:0,margenGanancia:0,porcentajeMargen:0};
+  cantidadProductos=0;
+  unidades=0;
+  categorias:CategoriaReporte[]=[];
+  movimientosKpi:MovimientosResumen={totalEntradas:0,totalSalidas:0};
+  productosMovimiento:ProductoMovimiento[]=[];
+  bodegas:BodegaReporte[]=[];
+  ngOnInit(){
+    this.http.get<{Data:{productos:any[];bodegas:any[];movimientos:any[]}}>('/v1/reportes/datos').pipe(takeUntilDestroyed(this.destroy),finalize(()=>{this.cargando=false;this.cd.markForCheck();})).subscribe({next:({Data:d})=>{
+      const total=d.productos.reduce((a,p)=>a+p.stock*p.precio,0);this.kpis.valorTotal=total;this.cantidadProductos=d.productos.length;this.unidades=d.productos.reduce((a,p)=>a+p.stock,0);
+      const grupos=new Map<string,CategoriaReporte>();
+      for(const p of d.productos){const g=grupos.get(p.categoria)??{nombre:p.categoria,cantidadProductos:0,totalValor:0,porcentaje:0,colorHex:['#a44528','#4e694c','#92601c','#80664f','#53766a','#a33d35'][grupos.size%6]};g.cantidadProductos++;g.totalValor+=p.stock*p.precio;grupos.set(p.categoria,g);}
+      this.categorias=[...grupos.values()].map(g=>({...g,porcentaje:total?100*g.totalValor/total:0}));
+      this.bodegas=d.bodegas.map(b=>{const ps=d.productos.filter(p=>p.id_bodega===b.id);const valor=ps.reduce((a,p)=>a+p.stock*p.precio,0);return {id:b.id,nombre:b.nombre,ubicacion:b.ciudad,estado:b.activo?'Activa':'Inactiva',cantidadProductos:ps.length,valorTotal:valor,porcentajeValorTotal:total?100*valor/total:0,responsable:b.responsable,direccion:b.direccion,capacidadOcupada:b.capacidad?100*ps.reduce((a,p)=>a+p.stock,0)/b.capacidad:0,topProductos:ps.map(p=>({nombre:p.nombre,stock:p.stock,valor:p.stock*p.precio})).sort((a,b)=>b.valor-a.valor).slice(0,3)};});
+      const mov=new Map<string,ProductoMovimiento>();for(const m of d.movimientos){if(m.estado!=='Validado')continue;const p=mov.get(m.codigo)??{nombre:m.nombre,sku:m.codigo,entradas:0,salidas:0,balance:0};if(m.tipo==='Entrada'){p.entradas+=m.cantidad;this.movimientosKpi.totalEntradas+=m.cantidad;}if(m.tipo==='Salida'){p.salidas+=m.cantidad;this.movimientosKpi.totalSalidas+=m.cantidad;}p.balance=p.entradas-p.salidas;mov.set(m.codigo,p);}
+      this.productosMovimiento=[...mov.values()];this.cd.markForCheck();
+    },error:()=>this.error='No se pudieron consultar los datos del reporte.'});
+  }
 
   cambiarTab(tab: 'inventarios' | 'movimientos' | 'bodega'): void {
     this.tabActiva = tab;
@@ -133,7 +78,7 @@ export class ReportesComponent implements OnInit {
     const fecha = new Date().toLocaleDateString('es-ES');
 
     // Encabezado
-    doc.setFillColor(19, 21, 39); // #131527
+    doc.setFillColor(48, 60, 48); // Verde oliva GESTOCK
     doc.rect(0, 0, 210, 30, 'F');
     
     doc.setTextColor(255, 255, 255);
@@ -168,7 +113,7 @@ export class ReportesComponent implements OnInit {
         startY: 48,
         head: [['Bodega', 'Ubicación', 'Responsable', 'Productos', 'Valor Total', 'Ocupación']],
         body: rows,
-        headStyles: { fillColor: [58, 134, 255] },
+        headStyles: { fillColor: [164, 69, 40] },
         theme: 'grid'
       });
     } else if (this.tabActiva === 'inventarios') {
@@ -183,7 +128,7 @@ export class ReportesComponent implements OnInit {
         startY: 48,
         head: [['Categoría', 'Cantidad', 'Valor Total', 'Porcentaje']],
         body: rows,
-        headStyles: { fillColor: [58, 134, 255] },
+        headStyles: { fillColor: [164, 69, 40] },
         theme: 'grid'
       });
     } else {
@@ -199,7 +144,7 @@ export class ReportesComponent implements OnInit {
         startY: 48,
         head: [['Producto', 'SKU', 'Entradas', 'Salidas', 'Balance']],
         body: rows,
-        headStyles: { fillColor: [58, 134, 255] },
+        headStyles: { fillColor: [164, 69, 40] },
         theme: 'grid'
       });
     }

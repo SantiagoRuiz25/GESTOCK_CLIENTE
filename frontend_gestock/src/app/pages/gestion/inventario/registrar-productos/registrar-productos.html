@@ -47,6 +47,10 @@
               <option [value]="cat">{{ cat }}</option>
             }
           </select>
+          @if(auth.obtenerUsuarioActual()?.rol==='Administrador'){
+            <div style="display:flex;gap:8px;margin-top:8px"><input class="dark-input" placeholder="Nombre de nueva categoría" [(ngModel)]="nuevaCategoria" [ngModelOptions]="{standalone:true}" maxlength="100"><button class="dark-input" type="button" (click)="guardarCategoria()" [disabled]="!nuevaCategoria.trim()||creandoCategoria()||(auth.obtenerUsuarioActual()?.superadmin&&!producto().bodega)">+ Crear</button></div>
+            @if(auth.obtenerUsuarioActual()?.superadmin&&!producto().bodega){<small>Selecciona primero la bodega para asignar la categoría a su empresa.</small>}
+          }
           @if (errorCategorias()) {
             <p class="error-msg" role="alert">No se pudieron cargar las categorías.</p>
           } @else if (!cargandoCategorias() && categorias().length === 0) {
@@ -60,7 +64,7 @@
             id="bodega"
             name="bodega"
             [ngModel]="producto().bodega"
-            (ngModelChange)="producto.update(p => ({ ...p, bodega: $event }))"
+            (ngModelChange)="producto.update(p => ({ ...p, bodega: $event, categoria: '' }))"
             class="dark-input"
             required>
             <option [ngValue]="null" disabled>

@@ -28,15 +28,7 @@ export class HeaderComponent implements OnInit {
   mostrarMenuPerfil: boolean = false;
   mostrarNotificaciones: boolean = false;
 
-  notificaciones: Notificacion[] = [
-    {
-      id: 1,
-      titulo: 'Stock Bajo',
-      mensaje: 'El producto Sensor LDR tiene 3 unidades.',
-      tiempo: 'Hace 5 min',
-      leida: false
-    }
-  ];
+  notificaciones: Notificacion[] = [];
 
   ngOnInit(): void {
     this.cargarUsuario();

@@ -7,6 +7,8 @@ interface Respuesta<T> {
 }
 
 export interface EmpresaApi {
+  configurada?: boolean;
+  razon_social?:string;nit?:string;matricula_mercantil?:string;domicilio?:string;ciudad?:string;departamento?:string;representante_legal?:string;telefono?:string;correo_datos?:string;sitio_web?:string;
   id: number;
   nombre: string;
   correo: string;
@@ -20,6 +22,7 @@ export interface FormularioEmpresa {
   email: string;
   moneda: string;
   formatoFecha: string;
+  perfil?: Record<string,string>;
 }
 
 export const etiquetaMoneda: Record<EmpresaApi['moneda'], string> = {
@@ -34,6 +37,7 @@ function convertirFormulario(formulario: FormularioEmpresa) {
     correo: formulario.email.trim(),
     moneda: formulario.moneda.split(' - ')[0].trim(),
     formato_fecha: formulario.formatoFecha,
+    ...(formulario.perfil ? {perfil:formulario.perfil}:{}),
   };
 }
 

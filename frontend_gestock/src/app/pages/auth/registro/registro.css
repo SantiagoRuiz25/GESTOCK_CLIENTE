@@ -1,0 +1,4 @@
+.logo{text-decoration:none;color:inherit}.pasos .activo{font-weight:750;color:#a44528}
+.clave-wrap{display:flex;position:relative;min-width:0}.clave-wrap input{padding-right:85px}.clave-wrap button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#a44528;font:inherit;cursor:pointer}
+.aviso{padding:14px;margin-top:24px;border:1px solid #dfd5c5;background:#f6f1e8;border-radius:8px;font-size:13px;line-height:1.5;color:#625d53}
+.alternativas{display:grid;justify-items:center;gap:13px;margin-top:24px;padding-top:20px;border-top:1px solid #dfd5c5;font-size:14px;color:#625d53}.alternativas a{color:#a44528;font-weight:650;text-decoration:none}.alternativas a:hover{text-decoration:underline}

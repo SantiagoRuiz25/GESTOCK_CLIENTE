@@ -1,4 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, Renderer2, ElementRef } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -38,50 +41,18 @@ export class AuditoriasComponent implements OnInit, OnDestroy {
     }
   }
 
+  private http=inject(HttpClient);
+  private destroy=inject(DestroyRef);
+  errorCarga='';
+  private consultando=false;
   cargarAuditorias() {
-    const datos = localStorage.getItem('sistema_auditorias');
-    if (!datos) {
-      const auditoriasIniciales = [
-        {
-          id: '#1',
-          usuario: 'Administrador',
-          accion: 'CREAR',
-          entidad: 'Producto: Laptop HP ProBook',
-          detalles: 'Bodega: Bodega Central | Cantidad: 12 un.',
-          fechaHora: 'Aug 26, 2026, 2:39 PM',
-          estado: 'Completado',
-          jsonDetalle: {
-            codigo: 'PROD-001',
-            nombre: 'Laptop HP ProBook',
-            categoria: 'Tecnología',
-            bodega: 'Bodega Central',
-            precio: 2500000,
-            stock: 12
-          }
-        }
-      ];
-      localStorage.setItem('sistema_auditorias', JSON.stringify(auditoriasIniciales));
-      this.listaAuditorias = auditoriasIniciales;
-    } else {
-      try {
-        this.listaAuditorias = JSON.parse(datos);
-      } catch (e) {
-        this.listaAuditorias = [];
-      }
-    }
+    if(this.consultando)return;this.consultando=true;
+    this.http.get<{Data:any[]}>('/v1/auditorias/registros').pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next:r=>{this.listaAuditorias=r.Data;this.errorCarga='';this.consultando=false;this.cdRef.markForCheck();},
+      error:()=>{this.listaAuditorias=[];this.errorCarga='No se pudieron consultar las auditorías.';this.consultando=false;this.cdRef.markForCheck();}
+    });
   }
-
-  cargarAuditoriasSilencioso() {
-    const datos = localStorage.getItem('sistema_auditorias');
-    if (datos) {
-      try {
-        const parsed = JSON.parse(datos);
-        if (parsed.length !== this.listaAuditorias.length) {
-          this.listaAuditorias = parsed;
-        }
-      } catch (e) {}
-    }
-  }
+  cargarAuditoriasSilencioso(){this.cargarAuditorias();}
 
   get auditoriasFiltradas(): any[] {
     return this.listaAuditorias.filter(item => {

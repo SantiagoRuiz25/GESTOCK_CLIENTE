@@ -14,6 +14,7 @@ import { environment } from '../../../../environments/environment';
 
 interface UsuarioGestion {
   id: number; nombre: string; email: string; rol: string; rol_id: number;
+  superadmin?:boolean; empresa_id?:number;
   activo: boolean; verificacion_pendiente: boolean; correo_verificado_en: string | null;
   sesiones_activas: number; permisos?: string[]; permisos_personalizados?: boolean;
 }
@@ -32,7 +33,12 @@ export class RolesUsuariosComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly url = environment.authApiUrl + '/usuarios';
   readonly roles = ['Administrador', 'Supervisor', 'Operario', 'Auditor', 'Técnico de Mantenimiento'];
-  readonly permisos = MODULOS;
+  get esSuperadmin(){return this.auth.obtenerUsuarioActual()?.superadmin===true;}
+  get rolesAsignables(){return this.esSuperadmin?this.roles:this.roles.filter(r=>r!=='Administrador');}
+  readonly empresas=signal<{id:number;nombre:string;activo:boolean}[]>([]);
+  cargarEmpresas(){if(this.esSuperadmin)this.http.get<{Data:{id:number;nombre:string;activo:boolean}[]}>('/v1/empresas').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:r=>this.empresas.set(r.Data.filter(e=>e.activo)),error:()=>this.error.set('No se pudieron consultar las empresas.')});}
+
+  readonly permisos=MODULOS;
   readonly permisosSeleccionados = signal<string[]>([]);
   readonly personalizar = signal(false);
   cambiarRol(): void {
@@ -68,19 +74,19 @@ export class RolesUsuariosComponent implements OnInit {
     nombre: ['', [Validators.required, Validators.maxLength(200)]],
     email: ['', [Validators.required, validarCorreo]],
     password: ['', [Validators.required, validarClaveNueva]],
-    rol: ['Operario', Validators.required]
+    rol: ['Operario', Validators.required], empresa_id: [0]
   });
   readonly editarForm = this.fb.group({
     nombre: ['', [Validators.required, Validators.maxLength(200)]],
     email: ['', [Validators.required, validarCorreo]],
-    rol: ['', Validators.required]
+    rol: ['', Validators.required], empresa_id: [0]
   });
   readonly confirmarDesactivar = signal(false);
-  ngOnInit(): void { this.cargar(); }
+  ngOnInit(): void { this.cargar(); this.cargarEmpresas(); }
   estado(u: UsuarioGestion): string {
     return u.verificacion_pendiente ? 'Pendiente' : u.activo ? 'Habilitado' : 'Desactivado';
   }
-  esPropia(u: UsuarioGestion): boolean { return this.auth.obtenerUsuarioActual()?.id === u.id; }
+  esPropia(u: UsuarioGestion): boolean { return this.auth.obtenerUsuarioActual()?.id === u.id || !!u.superadmin || (!this.esSuperadmin && u.rol==='Administrador'); }
   cargar(): void {
     if (this.cargando()) return;
     this.cargando.set(true); this.error.set(''); this.consultados.set(false);
@@ -95,7 +101,7 @@ export class RolesUsuariosComponent implements OnInit {
   }
   abrirModalCrear(): void {
     this.error.set(''); this.mensaje.set(''); this.seleccionado.set(null);
-    this.nuevoUsuarioForm.reset({nombre:'', email:'', password:'', rol:'Operario'});
+    this.nuevoUsuarioForm.reset({nombre:'', email:'', password:'', rol:'Operario',empresa_id:0});
     this.modoCrear.set(true);
   }
   volverALista(): void {
@@ -108,13 +114,14 @@ export class RolesUsuariosComponent implements OnInit {
     if (this.esPropia(u)) return;
     this.mensaje.set(''); this.error.set(''); this.confirmarDesactivar.set(false);
     this.seleccionado.set(u); this.modoCrear.set(false);
-    this.editarForm.reset({nombre:u.nombre, email:u.email, rol:u.rol});
+    this.editarForm.reset({nombre:u.nombre, email:u.email, rol:u.rol,empresa_id:u.empresa_id??0});
     this.personalizar.set(!!u.permisos_personalizados);
     this.permisosSeleccionados.set(u.permisos ?? permisosDelRol(u.rol));
   }
   guardarNuevoUsuario(): void {
     if (this.nuevoUsuarioForm.invalid || this.guardando()) return;
     const datos = this.nuevoUsuarioForm.getRawValue();
+    if(this.esSuperadmin&&!datos.empresa_id){this.error.set("Selecciona una empresa.");return;}
     if (!claveNuevaValida(datos.password) || !datos.nombre.trim()) {
       this.error.set('Escribe un nombre y cumple los requisitos de contraseña.'); return;
     }

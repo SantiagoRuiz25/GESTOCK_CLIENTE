@@ -12,8 +12,8 @@
 
 .registro-container {
   padding: 2.5rem;
-  background-color: #0b0f19;
-  color: #f1f5f9;
+  background-color: var(--gs-surface);
+  color: var(--gs-text);
   min-height: 100vh;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   box-sizing: border-box;
@@ -34,7 +34,7 @@
 .registro-header h2 {
   font-size: 2rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--gs-text);
   margin: 0 0 0.5rem 0;
   letter-spacing: -0.5px;
   display: flex;
@@ -43,11 +43,11 @@
 }
 
 .registro-header h2 i {
-  color: #3b82f6;
+  color: #a44528;
 }
 
 .text-subtitle {
-  color: #94a3b8;
+  color: var(--gs-text-tenue);
   font-size: 0.95rem;
   margin: 0;
 }
@@ -56,9 +56,9 @@
    --- 3. MENSAJE TOAST / ÉXITO MODERNO ---
    ========================================================== */
 .toast-success-modern {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #34d399;
+  background: rgba(78, 105, 76, 0.15);
+  border: 1px solid rgba(78, 105, 76, 0.22);
+  color: #4e694c;
   padding: 1rem 1.25rem;
   border-radius: 14px;
   font-weight: 600;
@@ -66,7 +66,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 20px rgba(77, 58, 38, 0.12);
   box-sizing: border-box;
 }
 
@@ -74,13 +74,13 @@
    --- 4. TARJETA CONTENEDORA Y FORMULARIO ---
    ========================================================== */
 .form-card {
-  background: linear-gradient(145deg, #1e293b, #131a28);
-  border: 1px solid #334155;
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border);
   border-radius: 24px;
   padding: 2.5rem;
   width: 100%;
   max-width: 900px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 15px 40px rgba(77, 58, 38, 0.12);
   box-sizing: border-box;
 }
 
@@ -97,7 +97,7 @@
 }
 
 .form-label {
-  color: #cbd5e1;
+  color: var(--gs-text);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -105,9 +105,9 @@
 
 /* Inputs, Selects y Elementos Oscuros */
 .dark-input {
-  background: #0f172a;
-  border: 1px solid #334155;
-  color: #ffffff;
+  background: var(--gs-field);
+  border: 1px solid var(--gs-border);
+  color: var(--gs-text);
   padding: 0.85rem 1rem;
   border-radius: 12px;
   outline: none;
@@ -118,19 +118,19 @@
 }
 
 .dark-input::placeholder {
-  color: #64748b;
+  color: var(--gs-text-tenue);
 }
 
 .dark-input:focus {
-  border-color: #3b82f6;
-  background: #131a28;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  border-color: #a44528;
+  background: var(--gs-field);
+  box-shadow: 0 0 0 3px rgba(77, 58, 38, 0.12);
 }
 
 /* Estilo personalizado para los selects */
 select.dark-input {
   appearance: none;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d6457' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right 1rem center;
   background-size: 1rem;
@@ -139,22 +139,22 @@ select.dark-input {
 }
 
 select.dark-input option {
-  background-color: #0f172a;
-  color: #ffffff;
+  background-color: var(--gs-field);
+  color: var(--gs-text);
 }
 
 /* ==========================================================
    --- 5. MENSAJES DE ERROR Y VALIDACIÓN ---
    ========================================================== */
 .error-msg {
-  color: #f87171;
+  color: #a33d35;
   font-size: 0.78rem;
   font-weight: 500;
   margin-top: 2px;
 }
 
 .warning-msg {
-  color: #fbbf24;
+  color: var(--gs-aviso);
   font-size: 0.78rem;
   font-weight: 500;
   margin-top: 2px;
@@ -171,8 +171,8 @@ select.dark-input option {
 }
 
 .btn-submit {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: white;
+  background: linear-gradient(135deg, #a44528, #a44528);
+  color: #fffdf8;
   border: none;
   padding: 0.9rem 2rem;
   border-radius: 14px;
@@ -182,7 +182,7 @@ select.dark-input option {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
+  box-shadow: 0 4px 20px rgba(77, 58, 38, 0.12);
   transition: all 0.25s ease;
   width: 100%;
   justify-content: center;
@@ -190,13 +190,13 @@ select.dark-input option {
 
 .btn-submit:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 25px rgba(37, 99, 235, 0.6);
+  box-shadow: 0 6px 25px rgba(77, 58, 38, 0.12);
 }
 
 .btn-submit:disabled {
-  background: #1e293b;
-  border: 1px solid #334155;
-  color: #64748b;
+  background: var(--gs-surface-hover);
+  border: 1px solid var(--gs-border);
+  color: var(--gs-text-tenue);
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -226,4 +226,6 @@ select.dark-input option {
   .btn-submit {
     width: 100%;
   }
-}
+}.form-group:has(button.dark-input)>div{flex-wrap:wrap;}
+.form-group button.dark-input{width:auto;flex:none;background:var(--gs-primary);color:#fffdf8;border-color:var(--gs-primary);font-weight:650;}
+.form-group:has(button.dark-input)>div>input{flex:1;min-width:120px;}

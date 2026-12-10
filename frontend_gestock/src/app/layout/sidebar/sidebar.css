@@ -1,108 +1,15 @@
-.app-sidebar {
-  width: 260px;
-  height: 100vh;
-  background-color: #0d121d;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  overflow: hidden; /* Evita que el contenedor principal genere scroll global */
-}
-
-/* Marca / Logo superior */
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 24px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-.brand-icon {
-  background: rgba(59, 130, 246, 0.15);
-  color: #3b82f6;
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 1.1rem;
-}
-
-.brand-title {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #f8fafc;
-  letter-spacing: -0.01em;
-}
-
-/* Menú con desplazamiento interno que toma el 100% del espacio restante */
-.sidebar-nav {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 16px 16px 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-/* Categorías (PANEL, GESTIÓN, MANTENIMIENTO, SISTEMA) */
-.nav-section-title {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #64748b;
-  letter-spacing: 0.08em;
-  margin: 18px 0 8px 10px;
-  text-transform: uppercase;
-}
-
-/* Elementos del menú */
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  color: #94a3b8;
-  text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 500;
-  border-radius: 8px;
-  transition: all 0.2s ease;
-}
-
-.nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.03);
-  color: #f8fafc;
-}
-
-.nav-item.active {
-  background-color: #4c00ff; /* Color azul sólido idéntico al de tu captura */
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-}
-
-.nav-icon {
-  font-size: 1rem;
-}
-
-/* Adaptabilidad Responsive (móviles/tablets) */
-@media (max-width: 768px) {
-  .app-sidebar {
-    width: 65px;
-    padding: 1.25rem 0.5rem;
-  }
-
-  .brand-title,
-  .nav-section-title,
-  .nav-text {
-    display: none !important;
-  }
-
-  .sidebar-brand,
-  .nav-item {
-    justify-content: center;
-    padding: 0.75rem 0;
-  }
-}
+.app-sidebar {height:100%;height:100dvh;display:flex;flex-direction:column;color:#f7f2e8;background:linear-gradient(165deg,#2d382e,#394937);overflow:hidden;}
+.sidebar-brand {display:flex;align-items:center;gap:12px;padding:24px 20px 22px;border-bottom:1px solid #ffffff18;}
+.brand-icon {display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:#a44528;color:#fff;font-size:25px;font-weight:800;letter-spacing:-2px;}
+.brand-title {font-size:24px;font-weight:750;letter-spacing:-1.4px;color:#fbf7ed;}
+.sidebar-nav {flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:12px 12px 24px;gap:4px;scrollbar-width:thin;scrollbar-color:#71806a transparent;}
+.nav-section-title {font-size:10px;font-weight:700;color:#d0c3a9;letter-spacing:1.8px;margin:20px 10px 7px;}
+.nav-item {display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;border:1px solid transparent;text-decoration:none;color:#e5e8dc;font-size:14px;font-weight:500;min-height:43px;transition:background .18s,color .18s;}
+.nav-icon {flex:none;width:20px;text-align:center;font-size:18px;line-height:1;}
+.nav-item:hover {background:#ffffff12;color:#fff;}
+.nav-item.active {background:#f5e9d7;color:#3b4637;font-weight:700;border-color:#f5e9d7;box-shadow:inset 3px 0 #b55b3d;}
+.nav-item:focus-visible {outline:2px solid #f0c7a0;outline-offset:2px;}
+.nav-text {line-height:1.3;}
+@media(max-width:900px){ .sidebar-brand{justify-content:center;padding:17px 0;} .brand-title,.nav-section-title,.nav-text{display:none;} .sidebar-nav{padding:9px 5px;gap:5px;} .nav-item{justify-content:center;padding:10px 0;} }
+@media(max-width:480px){.brand-icon{width:34px;height:34px;}.sidebar-nav{padding-inline:4px;}}
+.nav-icon{height:20px;}

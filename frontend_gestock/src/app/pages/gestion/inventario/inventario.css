@@ -3,8 +3,8 @@
    ========================================================== */
 .inventario-layout {
   padding: 2.5rem;
-  background-color: #0b0f19;
-  color: #f1f5f9;
+  background-color: var(--gs-bg);
+  color: var(--gs-text);
   min-height: 100vh;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   box-sizing: border-box;
@@ -19,11 +19,11 @@
 .inventario-nav {
   display: flex;
   gap: 1rem;
-  background: linear-gradient(145deg, #1e293b, #131a28);
+  background: var(--gs-surface);
   padding: 0.75rem;
   border-radius: 20px;
-  border: 1px solid #334155;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--gs-border);
+  box-shadow: 0 10px 30px rgba(77, 58, 38, 0.12);
   max-width: fit-content;
   box-sizing: border-box;
   flex-wrap: wrap;
@@ -35,7 +35,7 @@
   gap: 10px;
   padding: 0.75rem 1.25rem;
   border-radius: 12px;
-  color: #94a3b8;
+  color: var(--gs-text-tenue);
   text-decoration: none;
   font-weight: 600;
   font-size: 0.92rem;
@@ -49,8 +49,8 @@
 }
 
 .nav-tab:hover {
-  color: #ffffff;
-  background: rgba(51, 65, 85, 0.4);
+  color: var(--gs-text);
+  background: rgba(143, 119, 87, 0.14);
 }
 
 .nav-tab:hover i {
@@ -59,13 +59,13 @@
 
 /* Clase activa que aplica Angular Router (`routerLinkActive="active"`) */
 .nav-tab.active {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: #ffffff;
-  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+  background: linear-gradient(135deg, #a44528, #a44528);
+  color: #fffdf8;
+  box-shadow: 0 4px 15px rgba(77, 58, 38, 0.12);
 }
 
 .nav-tab.active i {
-  color: #ffffff;
+  color: #fffdf8;
 }
 
 /* ==========================================================

@@ -1,4 +1,7 @@
-import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+import { Component, OnInit, inject, DestroyRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -17,7 +20,7 @@ interface Mantenimiento {
   templateUrl: './programacion-mantenimiento.component.html',
   styleUrl: './programacion-mantenimiento.component.css',
 })
-export class ProgramacionMantenimientoComponent {
+export class ProgramacionMantenimientoComponent implements OnInit {
 
   // Modelo del formulario
   nuevoMantenimiento = {
@@ -26,36 +29,17 @@ export class ProgramacionMantenimientoComponent {
     fecha: ''
   };
 
-  // Datos de prueba para la tabla
-  programaciones: Mantenimiento[] = [
-    { id: 101, equipo: 'Montacargas #1', tipo: 'Preventivo', fecha: '2026-08-25', estado: 'Pendiente' },
-    { id: 102, equipo: 'Banda Transportadora B', tipo: 'Correctivo', fecha: '2026-08-22', estado: 'En Proceso' },
-    { id: 103, equipo: 'Generador Principal', tipo: 'Predictivo', fecha: '2026-08-20', estado: 'Completado' }
-  ];
-
-  // Función para procesar el formulario
-  guardarProgramacion(): void {
-    if (!this.nuevoMantenimiento.equipo || !this.nuevoMantenimiento.fecha) return;
-
-    const nuevoItem: Mantenimiento = {
-      id: this.programaciones.length + 101,
-      equipo: this.nuevoMantenimiento.equipo,
-      tipo: this.nuevoMantenimiento.tipo,
-      fecha: this.nuevoMantenimiento.fecha,
-      estado: 'Pendiente'
-    };
-
-    // Agregar a la tabla y reiniciar el formulario
-    this.programaciones.unshift(nuevoItem);
-    
-    // [MODIFICACIÓN GESTOCK] - Registro detallado en consola con formato JSON
-    console.log('%c[GESTOCK] Nuevo Mantenimiento Registrado (JSON):', 'color: #38bdf8; font-weight: bold;');
-    console.log(JSON.stringify(nuevoItem, null, 2));
-
-    this.nuevoMantenimiento = {
-      equipo: '',
-      tipo: 'Preventivo',
-      fecha: ''
-    };
+  programaciones: Mantenimiento[]=[];
+  private http=inject(HttpClient);
+  private destroy=inject(DestroyRef);
+  private cd=inject(ChangeDetectorRef);
+  guardando=false;
+  error='';
+  ngOnInit(){this.cargar();}
+  cargar(){this.http.get<{Data:Mantenimiento[]}>('/v1/programacion/registros').pipe(takeUntilDestroyed(this.destroy)).subscribe({next:r=>{this.programaciones=r.Data;this.cd.markForCheck();},error:()=>{this.error='No se pudo consultar el cronograma.';this.cd.markForCheck();}});}
+  guardarProgramacion():void {
+    if(!this.nuevoMantenimiento.equipo.trim()||!this.nuevoMantenimiento.fecha||this.guardando)return;
+    this.guardando=true;this.error='';
+    this.http.post('/v1/programacion/registros',this.nuevoMantenimiento).pipe(takeUntilDestroyed(this.destroy),finalize(()=>{this.guardando=false;this.cd.markForCheck();})).subscribe({next:()=>{this.nuevoMantenimiento={equipo:'',tipo:'Preventivo',fecha:''};this.cargar();},error:()=>this.error='No se pudo registrar el mantenimiento.'});
   }
 }

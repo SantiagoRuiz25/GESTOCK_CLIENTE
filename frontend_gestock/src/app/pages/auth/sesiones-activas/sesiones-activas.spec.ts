@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { SesionesActivasComponent } from './sesiones-activas';
 
 describe('SesionesActivasComponent', () => {
@@ -11,7 +12,7 @@ describe('SesionesActivasComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SesionesActivasComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     fixture = TestBed.createComponent(SesionesActivasComponent);
     http = TestBed.inject(HttpTestingController);

@@ -16,6 +16,9 @@ import { SessionService, UsuarioSesion } from '../core/services/session.service'
  */
 export interface Usuario {
   permisos?: string[];
+  empresa_id?: number;
+  empresa_configurada?: boolean;
+  superadmin?: boolean;
   id: number;
   nombre: string;
   email: string;
@@ -97,6 +100,7 @@ export class AuthService {
     email: string;
     password: string;
     rol: string;
+    empresa_id?: number;
   }): Observable<UsuarioSesion & { activo?: boolean }> {
     return environment.useMockAuth
       ? this.session.registrarDemo(datos)
@@ -114,14 +118,24 @@ export class AuthService {
    * escrito de dos formas en los datos; se normalizan aquí en vez de
    * repetir la comprobación en el guard, en el sidebar y en el login.
    */
+  requiereEmpresa(): boolean {
+    const u=this.session.usuario();return !!(u?.empresa_id && !u.superadmin && u.rol==='Administrador' && u.empresa_configurada!==true);
+  }
   puedeAccederRuta(ruta: string): boolean {
     const u = this.session.usuario();
     if (!u) return false;
+    const path = ruta.split(/[?#]/)[0].replace(/\/$/,'');
+    const esFormularioEmpresa = path === '/auth/registrar-empresa' || path === '/app/registrar-empresa';
+    if (esFormularioEmpresa) return u.rol === 'Administrador' && (!!u.superadmin || !!u.empresa_id) &&
+      (this.requiereEmpresa() || (u.permisos ?? []).includes('empresas') || !!u.superadmin);
+    if(this.requiereEmpresa()) return false;
     const modulo = moduloDeRuta(ruta);
+    if(u.superadmin===false || u.empresa_id) return !!modulo && (u.permisos??[]).includes(modulo);
     return modulo !== undefined ? puedeAcceder(u.rol,u.permisos,modulo) : u.rol === 'Administrador' && ruta.startsWith('/app/');
   }
 
   obtenerRutaInicialPorRol(): string {
+    if(this.requiereEmpresa())return "/auth/registrar-empresa";
     const rol = this.normalizarRol(this.session.usuario()?.rol ?? '');
     const preferida = rol === 'Operario' || rol === 'Operador' ? '/app/recepcion/recepcion-mercancias' : rol === 'TecnicoMantenimiento' ? '/app/programacion' : '/app/panel';
     if (this.puedeAccederRuta(preferida)) return preferida;

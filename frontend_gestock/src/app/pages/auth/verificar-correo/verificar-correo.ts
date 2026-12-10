@@ -4,7 +4,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, timeout } from 'rxjs';
 
@@ -22,7 +22,7 @@ export class VerificarCorreoComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly url = `${environment.authApiUrl}/auth/verificacion`;
   readonly correoValido = correoValido;
-  email = '';
+  email = String(inject(Router).currentNavigation()?.extras.state?.['email'] ?? '');
   codigo = '';
   readonly cargando = signal(false);
   readonly mensaje = signal('');

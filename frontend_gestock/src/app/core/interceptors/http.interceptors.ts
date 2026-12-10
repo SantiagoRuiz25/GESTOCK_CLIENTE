@@ -159,7 +159,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
        */
       if (fallo.status === 401) {
         const esRutaDeAuth =
-          /\/auth\/(?:login|google\/(?:desafio|login)|refresh|logout|recuperacion\/(?:solicitar|verificar|restablecer)|verificacion\/(?:confirmar|reenviar))$/.test(req.url);
+          /\/auth\/(?:registro|login(?:\/confirmar)?|google\/(?:desafio|login)|refresh|logout|recuperacion\/(?:solicitar|verificar|restablecer)|verificacion\/(?:confirmar|reenviar))$/.test(req.url);
         const yaReintentada = req.context.get(YA_REINTENTADA);
         const hayRefresh = session.getRefreshToken() !== null;
 
@@ -221,7 +221,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = inject(SessionService).getAccessToken();
   const esRutaPublica =
-    /\/auth\/(?:login|google\/(?:desafio|login)|refresh|logout|recuperacion\/(?:solicitar|verificar|restablecer)|verificacion\/(?:confirmar|reenviar))$/.test(req.url);
+    /\/auth\/(?:registro|login(?:\/confirmar)?|google\/(?:desafio|login)|refresh|logout|recuperacion\/(?:solicitar|verificar|restablecer)|verificacion\/(?:confirmar|reenviar))$/.test(req.url);
 
   // Solo se adjunta la credencial a rutas de la misma aplicación.
   const mismaAplicacion = req.url.startsWith('/v1/') || req.url.startsWith('/api/');

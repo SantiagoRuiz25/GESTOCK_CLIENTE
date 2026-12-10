@@ -9,6 +9,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../services/auth';
 import { EstadisticasService, Empresa } from '../../../services/estadisticas.service';
 
 interface EmpresaItem {
@@ -28,6 +29,8 @@ interface EmpresaItem {
   styleUrls: ['./empresa.css']
 })
 export class EmpresasComponent implements OnInit {
+  private readonly auth = inject(AuthService);
+  get esSuperadmin(){return this.auth.obtenerUsuarioActual()?.superadmin===true;}
   private readonly apiEmpresas = inject(EmpresasService);
   private readonly cambiosVista = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
@@ -85,6 +88,7 @@ export class EmpresasComponent implements OnInit {
   abrirModalEditar(event: Event, empresa: EmpresaItem): void {
     event.stopPropagation();
     if (this.guardando) return;
+    if(!this.esSuperadmin){void this.router.navigate(["/auth/registrar-empresa"]);return;}
 
     this.idEnEdicion = empresa.id;
     this.inicializarFormulario();

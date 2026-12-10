@@ -196,7 +196,7 @@ export class PaginaComponent implements OnInit {
     {
       pregunta: '¿Cómo puedo solicitar acceso o una demostración?',
       respuesta:
-        'Usa la sección de contacto para consultar al equipo. Si ya tienes una cuenta, entra mediante Iniciar sesión. Las cuentas nuevas son gestionadas por el administrador.',
+        'Usa la sección de contacto para consultar al equipo. Si ya tienes una cuenta, entra mediante Iniciar sesión. Las personas pueden crear su propia empresa desde el registro.',
     },
   ];
 
@@ -206,6 +206,8 @@ export class PaginaComponent implements OnInit {
       : '/auth/login';
     void this.router.navigate([ruta]);
   }
+
+  irARegistro(): void {void this.router.navigate(['/auth/registro']);}
 
   irALogin(): void {
     void this.router.navigate(['/auth/login']);

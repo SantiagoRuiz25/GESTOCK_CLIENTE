@@ -5,7 +5,7 @@
       <h1>Empresas</h1>
       <p class="empresas-subtitle">Gestión y administración de empresas registradas en GESTOCK</p>
     </div>
-    <button class="btn-primary-action" (click)="abrirModalCrear()">
+    <button *ngIf="esSuperadmin" class="btn-primary-action" (click)="abrirModalCrear()">
       <span>+</span> Crear nueva empresa
     </button>
   </div>
@@ -46,7 +46,7 @@
           </td>
           <td>
             <button type="button" (click)="abrirModalEditar($event, empresa)" [disabled]="guardando">Editar</button>
-              <button type="button" (click)="eliminarEmpresa($event, empresa.id)" [disabled]="guardando || empresa.estado === 'Inactiva'">Desactivar</button>
+              <button *ngIf="esSuperadmin" type="button" (click)="eliminarEmpresa($event, empresa.id)" [disabled]="guardando || empresa.estado === 'Inactiva'">Desactivar</button>
           </td>
         </tr>
         <tr *ngIf="empresasLista.length === 0">

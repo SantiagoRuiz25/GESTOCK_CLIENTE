@@ -16,6 +16,9 @@ const CLAVE_USUARIOS_DEMO = 'gestock.demo.usuarios';
  */
 export interface UsuarioSesion {
   permisos?: string[];
+  empresa_id?: number;
+  empresa_configurada?: boolean;
+  superadmin?: boolean;
   id: number;
   nombre: string;
   email: string;
@@ -85,17 +88,15 @@ export class SessionService {
       });
     }
 
-    return this.http
-      .post<RespuestaLogin>(`${this.baseUrl}/auth/login`, { email, password })
-      .pipe(
-        tap((res) => this.persistirSesion(res)),
-        map((res) => res.usuario),
-      );
-  }
-
-  loginGoogle(credential: string, password: string): Observable<UsuarioSesion> {
-    return this.http.post<RespuestaLogin>(`${this.baseUrl}/auth/google/login`, {credential,password}).pipe(
-      tap(res => this.persistirSesion(res)), map(res => res.usuario)
+    return this.http.post<RespuestaLogin>(`${this.baseUrl}/auth/login`, {email, password}).pipe(
+      tap(res => {
+        if (!res || typeof res.accessToken !== 'string' || !res.accessToken ||
+            typeof res.refreshToken !== 'string' || !res.refreshToken || !res.usuario) {
+          throw new ApiError({status: 502, mensaje: 'Respuesta de sesión inválida. Actualiza GESTOCK_MID.'});
+        }
+        this.persistirSesion(res);
+      }),
+      map(res => res.usuario),
     );
   }
 
@@ -315,6 +316,11 @@ export class SessionService {
     // acentos y ñ en los nombres de usuario.
     const utf8 = unescape(encodeURIComponent(json));
     return btoa(utf8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  marcarEmpresaConfigurada(): void {
+    const u=this._usuario();
+    if(u){const nuevo={...u,empresa_configurada:true};this._usuario.set(nuevo);this.guardar(this.leerUsuarioKey(),JSON.stringify(nuevo));}
   }
 
   private persistirSesion(res: RespuestaLogin): void {

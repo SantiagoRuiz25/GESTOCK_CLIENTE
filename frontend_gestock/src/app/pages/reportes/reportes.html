@@ -2,6 +2,7 @@
   <header class="page-header">
     <h1>Reporte y análisis</h1>
     <p>Visualiza el estado de tu inventario</p>
+    @if(cargando){<p>Cargando datos…</p>}@if(error){<p role="alert">{{error}}</p>}
   </header>
 
   <!-- KPIS DE INVENTARIOS Y BODEGA -->
@@ -12,13 +13,13 @@
         <h2 class="kpi-value">${{ kpis.valorTotal | number:'1.2-2' }}</h2>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">Coste total</span>
-        <h2 class="kpi-value">${{ kpis.costeTotal | number:'1.2-2' }}</h2>
+        <span class="kpi-label">Productos activos</span>
+        <h2 class="kpi-value">{{ cantidadProductos }}</h2>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">Margen de ganancia</span>
-        <h2 class="kpi-value">${{ kpis.margenGanancia | number:'1.2-2' }}</h2>
-        <span class="kpi-subtext">{{ kpis.porcentajeMargen }}% margen</span>
+        <span class="kpi-label">Unidades disponibles</span>
+        <h2 class="kpi-value">{{ unidades }}</h2>
+        
       </div>
     </div>
   }
@@ -51,7 +52,7 @@
       <button [class.active]="tabActiva === 'movimientos'" (click)="cambiarTab('movimientos')">Movimientos</button>
       <button [class.active]="tabActiva === 'bodega'" (click)="cambiarTab('bodega')">Por bodega</button>
     </div>
-    <button class="btn-primary" (click)="abrirModalConfirmacion()">
+    <button class="btn-primary" (click)="abrirModalConfirmacion()" [disabled]="cargando || !!error">
       📥 Exportar {{ tabActiva === 'movimientos' ? 'movimientos' : 'inventario' }}
     </button>
   </div>
@@ -118,7 +119,7 @@
             <!-- CABECERA DE LA TARJETA -->
             <div class="bodega-header">
               <div class="bodega-main-info">
-                <span class="dot" style="background-color: #3a86ff;"></span>
+                <span class="dot" style="background-color: var(--gs-primary);"></span>
                 <div>
                   <h4 class="bodega-title">{{ bodega.nombre }}</h4>
                   <span class="bodega-subtitle">{{ bodega.ubicacion }} • {{ bodega.estado || 'Activa' }}</span>
@@ -187,7 +188,7 @@
       <h3 class="modal-title">¿Confirmar exportación?</h3>
       <p class="modal-description">
         Se generará y descargará automáticamente un reporte PDF con la información de la sección 
-        <strong style="color: #3a86ff;">{{ tabActiva.toUpperCase() }}</strong>.
+        <strong style="color: var(--gs-primary);">{{ tabActiva.toUpperCase() }}</strong>.
       </p>
 
       <div class="modal-actions">

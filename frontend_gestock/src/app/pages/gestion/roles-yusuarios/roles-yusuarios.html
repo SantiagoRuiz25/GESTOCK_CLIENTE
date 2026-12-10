@@ -60,10 +60,11 @@
         <div class="row-inputs">
           <div class="input-group"><label for="nuevo-nombre" class="form-label">Nombre Completo *</label><input id="nuevo-nombre" type="text" formControlName="nombre" class="dark-input" autocomplete="off" placeholder="Ej: Sofía Martínez"></div>
           <div class="input-group"><label for="nuevo-email" class="form-label">Correo Electrónico *</label><input id="nuevo-email" type="email" formControlName="email" class="dark-input" autocomplete="off" placeholder="correo@gmail.com"><app-validacion-correo [correo]="nuevoUsuarioForm.controls.email.value" [mostrar]="nuevoUsuarioForm.controls.email.dirty || nuevoUsuarioForm.controls.email.touched"/></div>
-          <div class="input-group"><label for="nuevo-rol" class="form-label">Rol Inicial *</label><select id="nuevo-rol" formControlName="rol" class="dark-input">@for (rol of roles; track rol){<option [value]="rol">{{rol}}</option>}</select></div>
+          <div class="input-group"><label for="nuevo-rol" class="form-label">Rol Inicial *</label><select id="nuevo-rol" formControlName="rol" class="dark-input">@for (rol of rolesAsignables; track rol){<option [value]="rol">{{rol}}</option>}</select></div>
           <div class="input-group"><label for="nuevo-clave" class="form-label">Contraseña Inicial *</label><input id="nuevo-clave" type="password" formControlName="password" class="dark-input" autocomplete="new-password" placeholder="Mínimo 8 caracteres"><app-requisitos-clave [clave]="nuevoUsuarioForm.controls.password.value"/></div>
         </div>
-        <div class="form-actions mt-4"><button type="submit" class="btn-submit" [disabled]="nuevoUsuarioForm.invalid || guardando()">{{guardando() ? 'Creando usuario…' : 'Crear Usuario y Asignar Rol'}}</button></div>
+        @if(esSuperadmin){<div class="input-group"><label for="nuevo-empresa" class="form-label">Empresa</label><select id="nuevo-empresa" class="dark-input" formControlName="empresa_id"><option [ngValue]="0">Selecciona empresa</option>@for(e of empresas();track e.id){<option [ngValue]="e.id">{{e.nombre}}</option>}</select></div>}
+        <div class="form-actions mt-4"><button type="submit" class="btn-submit" [disabled]="nuevoUsuarioForm.invalid || guardando() || (esSuperadmin && !nuevoUsuarioForm.controls.empresa_id.value)">{{guardando() ? 'Creando usuario…' : 'Crear Usuario y Asignar Rol'}}</button></div>
       </form>
     </div>
   }
@@ -76,7 +77,7 @@
         <div class="row-inputs">
           <div class="input-group"><label for="editar-nombre" class="form-label">Nombre completo</label><input id="editar-nombre" formControlName="nombre" class="dark-input"></div>
           <div class="input-group"><label for="editar-email" class="form-label">Correo electrónico</label><input id="editar-email" type="email" formControlName="email" class="dark-input"><app-validacion-correo [correo]="editarForm.controls.email.value" [mostrar]="editarForm.controls.email.dirty || editarForm.controls.email.touched"/></div>
-          <div class="input-group"><label for="editar-rol" class="form-label">Rol Principal del Sistema</label><select id="editar-rol" formControlName="rol" (change)="cambiarRol()" class="dark-input">@for(rol of roles; track rol){<option [value]="rol">{{rol}}</option>}</select></div>
+          <div class="input-group"><label for="editar-rol" class="form-label">Rol Principal del Sistema</label><select id="editar-rol" formControlName="rol" (change)="cambiarRol()" class="dark-input">@for(rol of rolesAsignables; track rol){<option [value]="rol">{{rol}}</option>}</select></div>@if(esSuperadmin && !seleccionado()?.empresa_id){<div class="input-group"><label for="editar-empresa" class="form-label">Asignar empresa</label><select id="editar-empresa" formControlName="empresa_id" class="dark-input"><option [ngValue]="0">Selecciona empresa</option>@for(e of empresas();track e.id){<option [ngValue]="e.id">{{e.nombre}}</option>}</select></div>}
         </div>
         <div class="permissions-section">
           <label class="form-label">Permisos de acceso por usuario</label>
