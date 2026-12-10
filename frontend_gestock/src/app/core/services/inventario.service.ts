@@ -10,12 +10,14 @@ interface Respuesta<T> {
 }
 
 interface CategoriaApi {
+  empresa_id?:number|null;
   id_categoria: number;
   nombre: string;
   activo: boolean;
 }
 
 interface BodegaApi {
+  id_empresa?:number|null;
   id_bodega: number;
   nombre: string;
   codigo: string;
@@ -52,10 +54,23 @@ export class InventarioService {
   readonly bodegas = this._bodegas.asReadonly();
   readonly cargando = this._cargando.asReadonly();
   readonly categorias = computed(() =>
-    this._categorias().filter((categoria) => categoria.activo).map((categoria) => categoria.nombre),
+    this._categorias().filter((categoria) => categoria.activo).map((categoria) => categoria.nombre).filter((n,i,a)=>a.indexOf(n)===i),
   );
 
+  categoriasParaBodega(id:number|null):string[]{
+    const empresa=this._bodegas().find(b=>b.id===id)?.empresaId;
+    return this._categorias().filter(c=>c.activo&&(id===null||(c.empresa_id??null)===(empresa??null))).map(c=>c.nombre).filter((n,i,a)=>a.indexOf(n)===i);
+  }
+  crearCategoria(nombre:string,bodegaId:number|null){
+    const empresa=this._bodegas().find(b=>b.id===bodegaId)?.empresaId;
+    return this.http.post<Respuesta<CategoriaApi>>('/v1/categorias',{nombre,empresa_id:empresa??0}).pipe(tap(({Data})=>this._categorias.update(a=>[...a,Data])));
+  }
+  private idCategoria(nombre:string,bodegaId:number){
+    const empresa=this._bodegas().find(b=>b.id===bodegaId)?.empresaId;
+    return this._categorias().find(c=>c.activo&&c.nombre===nombre&&(c.empresa_id??null)===(empresa??null))?.id_categoria;
+  }
   listarCategorias(): Observable<string[]> {
+    this._categorias.set([]);
     return this.http.get<Respuesta<CategoriaApi[]>>('/v1/categorias').pipe(
       tap(({ Data }) => this._categorias.set(Data)),
       map(() => this.categorias()),
@@ -63,9 +78,11 @@ export class InventarioService {
   }
 
   listarBodegas(): Observable<Bodega[]> {
+    this._bodegas.set([]);
     return this.http.get<Respuesta<BodegaApi[]>>('/v1/bodega').pipe(
       map(({ Data }) => Data.map((bodega) => ({
         id: bodega.id_bodega,
+        empresaId:bodega.id_empresa,
         nombre: bodega.nombre,
         codigo: bodega.codigo,
         activa: bodega.activo,
@@ -75,6 +92,7 @@ export class InventarioService {
   }
 
   listarProductos(): Observable<Producto[]> {
+    this._productos.set([]);
     this._cargando.set(true);
 
     return this.http.get<Respuesta<ProductoApi[]>>(this.url).pipe(
@@ -89,8 +107,7 @@ export class InventarioService {
 
     return this.http.post<Respuesta<ProductoApi>>(this.url, {
       nombre: input.nombre,
-      id_categoria: this._categorias().find((categoria) =>
-        categoria.activo && categoria.nombre === input.categoria)?.id_categoria,
+      id_categoria: this.idCategoria(input.categoria,input.bodegaId),
       id_bodega: input.bodegaId,
       precio: input.precio,
       stock: input.stock,
@@ -110,10 +127,9 @@ export class InventarioService {
       switchMap(({ Data: actual }) => {
         const categoriaActual = this._categorias().find((categoria) =>
           categoria.id_categoria === actual.id_categoria);
-        const idCategoria = cambios.categoria === undefined || cambios.categoria === (actual.categoria_nombre ?? categoriaActual?.nombre)
+        const idCategoria = (cambios.bodegaId===undefined || cambios.bodegaId===actual.id_bodega) && (cambios.categoria === undefined || cambios.categoria === (actual.categoria_nombre ?? categoriaActual?.nombre))
           ? actual.id_categoria
-          : this._categorias().find((categoria) =>
-            categoria.activo && categoria.nombre === cambios.categoria)?.id_categoria;
+          : this.idCategoria(cambios.categoria??actual.categoria_nombre??categoriaActual?.nombre??"",cambios.bodegaId??actual.id_bodega);
 
         return this.http.put<Respuesta<ProductoApi>>(url, {
           nombre: cambios.nombre ?? actual.nombre,

@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -9,7 +10,7 @@ describe('RegistrarProductosComponent', () => {
   let fixture: ComponentFixture<RegistrarProductosComponent>;
   let http: HttpTestingController;
   beforeEach(async () => {
-    await TestBed.configureTestingModule({imports:[RegistrarProductosComponent],providers:[provideHttpClient(),provideHttpClientTesting()]}).compileComponents();
+    await TestBed.configureTestingModule({imports:[RegistrarProductosComponent],providers:[provideHttpClient(),provideHttpClientTesting(),provideRouter([])]}).compileComponents();
     fixture=TestBed.createComponent(RegistrarProductosComponent);
     component=fixture.componentInstance;
     http=TestBed.inject(HttpTestingController);

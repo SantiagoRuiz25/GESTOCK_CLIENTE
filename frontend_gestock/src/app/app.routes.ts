@@ -28,14 +28,15 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/auth/login/login').then(m => m.LoginComponent),
         title: 'Iniciar Sesión - Gestock'
       },
-      { path: 'creacion-usuarios', redirectTo: 'crear-usuario', pathMatch: 'full' },
+      { path: 'registro', loadComponent: () => import('./pages/auth/registro/registro').then(m => m.RegistroComponent), title: 'Crear cuenta - GESTOCK' },
       {
-        path: 'crear-usuario',
+        path: 'registrar-empresa',
         canActivate: [roleGuard],
-        data: { roles: ['Administrador'] }, 
-        loadComponent: () => import('./pages/auth/creacion-usuarios/creacion-usuarios').then(m => m.CreacionUsuariosComponent),
-        title: 'Crear Usuario - Gestock'
+        loadComponent: () => import('./pages/dashboard/registrar-empresa/registrar-empresa').then(m => m.RegistrarEmpresaComponent),
+        title: 'Configura tu empresa - GESTOCK'
       },
+      { path: 'creacion-usuarios', redirectTo: '/app/gestion/roles-yusuarios', pathMatch: 'full' },
+      { path: 'crear-usuario', redirectTo: '/app/gestion/roles-yusuarios', pathMatch: 'full' },
       { 
         path: 'verificar-correo',
         loadComponent: () => import('./pages/auth/verificar-correo/verificar-correo').then(m => m.VerificarCorreoComponent),
@@ -82,11 +83,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['Administrador'] }
       },
-      {
-        path: 'registrar-empresa',
-        loadComponent: () => import('./pages/dashboard/registrar-empresa/registrar-empresa').then(m => m.RegistrarEmpresaComponent),
-        title: 'Registrar Empresa - Gestock'
-      },
+      { path: 'registrar-empresa', redirectTo: '/auth/registrar-empresa', pathMatch: 'full' },
       {
         path: 'gestion/inventario',
         loadComponent: () => import('./pages/gestion/inventario/inventario').then(m => m.InventarioComponent),

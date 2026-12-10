@@ -1,4 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../../services/auth';
+import { Component, OnInit, inject, DestroyRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -21,92 +25,17 @@ interface IncidenciaItem {
 })
 export class IncidenciasComponent implements OnInit {
 
-  listaIncidencias: IncidenciaItem[] = [];
-
-  nuevaIncidencia: IncidenciaItem = {
-    id: '',
-    titulo: '',
-    prioridad: 'Media',
-    descripcion: '',
-    reportadoPor: 'Maicol Nore',
-    estado: 'En Revisión',
-    fecha: ''
-  };
-
-  ngOnInit() {
-    const guardados = localStorage.getItem('gestock_incidencias');
-    if (guardados) {
-      try {
-        this.listaIncidencias = JSON.parse(guardados);
-      } catch (e) {
-        console.error('Error al cargar incidencias del localStorage', e);
-        this.cargarDatosIniciales();
-      }
-    } else {
-      this.cargarDatosIniciales();
-    }
-  }
-
-  cargarDatosIniciales() {
-    this.listaIncidencias = [
-      {
-        id: '#101',
-        titulo: 'Fuga de aceite en sensor',
-        prioridad: 'Alta',
-        descripcion: 'Se detectó pérdida de fluido hidráulico cerca del sensor principal de la línea 2.',
-        reportadoPor: 'Operador 1',
-        estado: 'En Revisión',
-        fecha: '2026-08-25 09:30'
-      },
-      {
-        id: '#102',
-        titulo: 'Fallo de encendido panel central',
-        prioridad: 'Crítica',
-        descripcion: 'El tablero de control principal no responde al suministro auxiliar de energía.',
-        reportadoPor: 'Operador 2',
-        estado: 'Pendiente',
-        fecha: '2026-08-25 10:15'
-      }
-    ];
-    this.sincronizarStorage();
-  }
-
-  sincronizarStorage() {
-    localStorage.setItem('gestock_incidencias', JSON.stringify(this.listaIncidencias));
-  }
-
-  guardarIncidencia() {
-    if (!this.nuevaIncidencia.titulo || !this.nuevaIncidencia.descripcion) {
-      alert('Por favor complete los campos obligatorios.');
-      return;
-    }
-    
-
-    const ahora = new Date();
-    const idNum = 100 + this.listaIncidencias.length + 1;
-
-    this.nuevaIncidencia.id = `#${idNum}`;
-    this.nuevaIncidencia.fecha = ahora.toISOString().slice(0, 10) + ' ' + ahora.toTimeString().slice(0, 5);
-
-    // Agregar al inicio de la lista
-    this.listaIncidencias.unshift({ ...this.nuevaIncidencia });
-
-    // Guardar temporalmente en localStorage
-    this.sincronizarStorage();
-
-    // Mostrar JSON exacto en la consola de desarrollo de manera limpia
-    console.log('%c[GESTOCK] Nueva Incidencia Registrada (JSON):', 'color: #f97316; font-weight: bold;');
-    console.log(JSON.stringify(this.nuevaIncidencia, null, 2));
-
-    // Resetear formulario con valores base
-    this.nuevaIncidencia = {
-      id: '',
-      titulo: '',
-      prioridad: 'Media',
-      descripcion: '',
-      reportadoPor: 'Maicol Nore',
-      estado: 'En Revisión',
-      fecha: ''
-    };
-  }
+  private http=inject(HttpClient);
+  private destroy=inject(DestroyRef);
+  private cd=inject(ChangeDetectorRef);
+  readonly auth=inject(AuthService);
+  listaIncidencias: IncidenciaItem[]=[];
+  nuevaIncidencia:IncidenciaItem=this.vacia();
+  guardando=false;
+  error='';
+  private vacia():IncidenciaItem{return {id:'',titulo:'',prioridad:'Media',descripcion:'',reportadoPor:this.auth.obtenerUsuarioActual()?.nombre??'',estado:'En Revisión',fecha:''};}
+  ngOnInit(){this.cargar();}
+  cargar(){this.http.get<{Data:IncidenciaItem[]}>('/v1/incidencias/registros').pipe(takeUntilDestroyed(this.destroy)).subscribe({next:r=>{this.listaIncidencias=r.Data;this.cd.markForCheck();},error:()=>{this.error='No se pudieron consultar las incidencias.';this.cd.markForCheck();}});}
+  guardarIncidencia(){if(!this.nuevaIncidencia.titulo.trim()||!this.nuevaIncidencia.descripcion.trim()||this.guardando)return;this.guardando=true;this.error='';
+  this.http.post('/v1/incidencias/registros',this.nuevaIncidencia).pipe(takeUntilDestroyed(this.destroy),finalize(()=>{this.guardando=false;this.cd.markForCheck();})).subscribe({next:()=>{this.nuevaIncidencia=this.vacia();this.cargar();},error:()=>this.error='No se pudo registrar la incidencia.'});}
 }

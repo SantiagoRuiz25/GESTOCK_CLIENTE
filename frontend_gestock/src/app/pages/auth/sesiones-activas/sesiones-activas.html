@@ -1,6 +1,8 @@
 <div class="admin-wrapper">
   <div class="apple-card sessions-card">
+    <a class="session-back" routerLink="/app/configuracion">← Volver a configuración</a>
     <div class="card-header">
+      <span class="eyebrow">GESTOCK / SEGURIDAD DE LA CUENTA</span>
       <h1>Sesiones activas</h1>
       <p class="subtitle">Consulta los accesos a tu cuenta de Gestock.</p>
     </div>
@@ -35,9 +37,10 @@
                   <span>Sesión remota</span>
                 }
               </div>
-              <div class="session-meta">{{ sesion.navegador || 'Navegador sin identificar' }}</div>
-              <div class="activity-time">Última actividad {{ sesion.ultima_actividad | date:'short' }}</div>
-              <div class="activity-time">Vence {{ sesion.expira_en | date:'short' }}</div>
+              <div class="session-meta">{{ dispositivo(sesion.navegador).navegador }} · {{ dispositivo(sesion.navegador).sistema }}</div>
+              <div class="activity-time">Última actividad {{ sesion.ultima_actividad | date:'dd/MM/yyyy · HH:mm' }}</div>
+              <div class="activity-time">Vence {{ sesion.expira_en | date:'dd/MM/yyyy · HH:mm' }}</div>
+              @if(sesion.navegador){<details><summary>Información técnica</summary><p>{{sesion.navegador}}</p></details>}
             </div>
             @if (!sesion.es_actual) {
               <button type="button" class="apple-btn-outline-danger" (click)="cerrarSesion(sesion.id)" [disabled]="cargando()">

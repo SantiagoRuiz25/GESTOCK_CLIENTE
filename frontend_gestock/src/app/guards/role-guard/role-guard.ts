@@ -38,7 +38,9 @@ export const roleGuard: CanActivateFn = (_route, state) => {
 
   const esModulo = state.url.startsWith('/app/') && !['/app','/app/'].includes(state.url);
   const alta = state.url.startsWith('/auth/crear-usuario') || state.url.startsWith('/auth/creacion-usuarios');
-  if (!esModulo && !alta) return true;
+  const esFormularioEmpresa = state.url.split(/[?#]/)[0].replace(/\/$/,'') === '/auth/registrar-empresa';
+  if (!esModulo && !alta && !esFormularioEmpresa) return true;
+  if(authService.requiereEmpresa() && !esFormularioEmpresa) return router.createUrlTree(['/auth/registrar-empresa']);
   if (authService.puedeAccederRuta(state.url)) return true;
   toast.aviso('No tienes permisos para ver esa sección.');
   return router.createUrlTree([authService.obtenerRutaInicialPorRol()]);

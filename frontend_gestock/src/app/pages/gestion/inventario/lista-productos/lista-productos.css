@@ -191,7 +191,7 @@
   display: inline-block;
   padding: 0.2rem 0.5rem;
   background: var(--gs-primary-suave);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(164, 69, 40, 0.22);
   border-radius: var(--gs-radio-xs);
   color: var(--gs-accent);
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -340,7 +340,7 @@
   justify-content: center;
   padding: 5vh 1rem;
   overflow-y: auto;
-  background: rgba(2, 6, 23, 0.78);
+  background: rgba(143, 119, 87, 0.14);
   backdrop-filter: blur(4px);
   animation: fundido-entrada var(--gs-transicion-media) var(--gs-curva) both;
 }
@@ -542,13 +542,13 @@
   gap: 0.45rem;
   background: var(--gs-primary);
   border: 1px solid var(--gs-primary);
-  color: #fff;
+  color: #fffdf8;
 }
 
 .btn-modal-enviar:hover:not(:disabled) {
   background: var(--gs-primary-fuerte);
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px -6px rgba(59, 130, 246, 0.6);
+  box-shadow: 0 6px 18px -6px rgba(77, 58, 38, 0.12);
 }
 
 .btn-modal-peligro {
@@ -557,20 +557,20 @@
   gap: 0.45rem;
   background: var(--gs-error);
   border: 1px solid var(--gs-error);
-  color: #fff;
+  color: #fffdf8;
 }
 
 .btn-modal-peligro:hover:not(:disabled) {
-  background: #dc2626;
+  background: #a33d35;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px -6px rgba(239, 68, 68, 0.55);
+  box-shadow: 0 6px 18px -6px rgba(77, 58, 38, 0.12);
 }
 
 .spinner-mini {
   width: 0.85rem;
   height: 0.85rem;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
+  border: 2px solid rgba(132, 110, 80, 0.35);
+  border-top-color: var(--gs-border);
   border-radius: 50%;
   animation: girar 0.7s linear infinite;
 }
@@ -754,3 +754,4 @@
     padding: 1.35rem;
   }
 }
+.superposicion-modal{background:rgba(37,43,34,.48);}

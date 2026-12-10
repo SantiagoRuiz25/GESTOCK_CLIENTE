@@ -18,7 +18,7 @@
       <form (ngSubmit)="guardarIncidencia()">
         <div class="form-group">
           <label>Título de la Incidencia</label>
-          <input type="text" [(ngModel)]="nuevaIncidencia.titulo" name="titulo" placeholder="Ej. Fallo en sensor de temperatura" required class="form-input">
+          <input type="text" [(ngModel)]="nuevaIncidencia.titulo" name="titulo" placeholder="Ej. Diferencia en inventario" required class="form-input">
         </div>
 
         <div class="form-row">
@@ -33,7 +33,7 @@
           </div>
           <div class="form-group">
             <label>Reportado por</label>
-            <input type="text" [(ngModel)]="nuevaIncidencia.reportadoPor" name="reportadoPor" placeholder="Ej. Maicol Nore" required class="form-input">
+            <input type="text" [(ngModel)]="nuevaIncidencia.reportadoPor" name="reportadoPor" readonly class="form-input">
           </div>
         </div>
 
@@ -51,7 +51,8 @@
           </select>
         </div>
 
-        <button type="submit" class="btn-submit-incidencia">
+        @if(error){<p role="alert">{{error}}</p>}
+        <button type="submit" class="btn-submit-incidencia" [disabled]="guardando">
           Registrar Incidencia →
         </button>
       </form>
@@ -68,13 +69,14 @@
           <thead>
             <tr>
               <th>ID</th>
-              <th>zorro</th>
+              <th>TÍTULO</th>
               <th>PRIORIDAD</th>
               <th>REPORTADO POR</th>
               <th>ESTADO</th>
             </tr>
           </thead>
           <tbody>
+            @if(!listaIncidencias.length){<tr><td colspan="5">No hay incidencias registradas.</td></tr>}
             <tr *ngFor="let item of listaIncidencias">
               <td><span class="badge-code">{{ item.id }}</span></td>
               <td class="font-medium" title="{{ item.descripcion }}">{{ item.titulo }}</td>

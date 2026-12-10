@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { SessionService } from '../../../core/services/session.service';
 import { LoginComponent } from './login';
 
 @Component({ template: 'Inicio de GESTOCK' })
@@ -15,6 +16,7 @@ describe('LoginComponent', () => {
   let fixture: ComponentFixture<LoginComponent>;
 
   beforeEach(async () => {
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
       // El componente usa `RouterModule` en su plantilla y `Router` por
@@ -44,21 +46,55 @@ describe('LoginComponent', () => {
     expect(harness.routeNativeElement?.textContent).toContain('Inicio de GESTOCK');
   });
 
-  it('solo solicita Google cuando se elige el acceso administrador', () => {
+  it('muestra solo acceso por correo y contraseña, sin Google ni activar cuenta', () => {
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
+    expect(fixture.nativeElement.querySelector('.access-tabs')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.google-section')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Activar mi cuenta');
     http.expectNone('/v1/auth/google/desafio');
-    const tabs = fixture.nativeElement.querySelectorAll('.access-tabs button');
-    tabs[1].click();
-    const req = http.expectOne('/v1/auth/google/desafio');
-    expect(req.request.method).toBe('POST');
-    req.flush({ mensaje: 'No configurado' }, { status: 503, statusText: 'Unavailable' });
+    http.verify();
+  });
+
+  it('inicia sesión directamente con correo y contraseña', () => {
     fixture.detectChanges();
-    expect(component.modoGoogle).toBe(true);
-    expect(fixture.nativeElement.querySelector('.google-section').hidden).toBe(false);
-    tabs[0].click();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.google-section').hidden).toBe(true);
+    const http=TestBed.inject(HttpTestingController);
+    const sesion=TestBed.inject(SessionService);
+    const navegacion=vi.spyOn(TestBed.inject(Router),'navigate').mockResolvedValue(true);
+    component.loginForm.patchValue({email:'admin@example.test',password:'Prueba-123'});
+    component.procesarLogin();
+    http.expectOne('/v1/auth/login').flush({accessToken:'b'.repeat(64),refreshToken:'c'.repeat(64),usuario:{id:2,nombre:'Admin',email:'admin@example.test',rol:'Administrador',empresa_id:10,empresa_configurada:true,permisos:['panel','empresas']}});
+    expect(sesion.autenticado()).toBe(true);
+    expect(component.loginForm.controls.password.value).toBe('');
+    expect(navegacion).toHaveBeenCalledWith(['/app/panel']);
+    http.expectNone('/v1/auth/login/confirmar');
+    http.verify();
+    sessionStorage.clear();
+  });
+
+  it('la cuenta pendiente no recibe sesión y se dirige a verificar correo', () => {
+    const http = TestBed.inject(HttpTestingController);
+    const sesion = TestBed.inject(SessionService);
+    const navegacion = vi.spyOn(TestBed.inject(Router),'navigate').mockResolvedValue(true);
+    component.loginForm.patchValue({email:'admin@example.test',password:'Prueba-123'});
+    component.procesarLogin();
+    http.expectOne('/v1/auth/login').flush({mensaje:'Completa la verificación de tu correo.',erroresCampos:{verificacion:'pendiente'}},{status:403,statusText:'Forbidden'});
+    expect(sesion.autenticado()).toBe(false);
+    expect(sesion.getAccessToken()).toBeNull();
+    expect(navegacion).toHaveBeenCalledWith(['/auth/verificar-correo'],{state:{email:'admin@example.test'}});
+    http.verify();
+  });
+
+  it('no guarda tokens de una respuesta desactualizada de desafío', () => {
+    const http = TestBed.inject(HttpTestingController);
+    const sesion = TestBed.inject(SessionService);
+    const navegacion=vi.spyOn(TestBed.inject(Router),'navigate').mockResolvedValue(true);
+    component.loginForm.patchValue({email:'admin@example.test',password:'Prueba-123'});
+    component.procesarLogin();
+    http.expectOne('/v1/auth/login').flush({requiere_codigo:true,desafio:'a'.repeat(64)},{status:202,statusText:'Accepted'});
+    expect(sesion.autenticado()).toBe(false);
+    expect(navegacion).not.toHaveBeenCalled();
+    expect(component.errorMessage).toContain('Actualiza GESTOCK_MID');
     http.verify();
   });
 

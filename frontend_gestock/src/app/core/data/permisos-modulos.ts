@@ -20,7 +20,7 @@ export function permisosDelRol(rol:string):string[] {
 }
 export function moduloDeRuta(ruta:string):string|undefined {
   const path=ruta.split(/[?#]/)[0].replace(/\/$/,'');
-  if(path==='/app/registrar-empresa') return 'empresas';
+  if(path==='/app/registrar-empresa'||path==='/auth/registrar-empresa') return 'empresas';
   if(path==='/auth/crear-usuario'||path==='/auth/creacion-usuarios') return 'usuarios';
   return MODULOS.find(m=>path===m.ruta||path.startsWith(m.ruta+'/'))?.id;
 }

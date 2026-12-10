@@ -1,16 +1,15 @@
 <header class="header-container">
   <div class="header-left">
     <div class="brand-badge">
-      <span class="brand-logo"></span>
-      <span class="brand-title"></span>
+      <span class="brand-title">ESPACIO DE TRABAJO</span>
     </div>
   </div>
 
   <div class="header-right">
     
     <div class="popover-wrapper">
-      <button class="icon-btn" type="button" (click)="toggleNotificaciones($event)">
-        <span class="bell-icon">🔔</span>
+      <button class="icon-btn" type="button" aria-label="Notificaciones" [attr.aria-expanded]="mostrarNotificaciones" (click)="toggleNotificaciones($event)">
+        <svg class="bell-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg>
         <span *ngIf="obtenerSinLeerCount() > 0" class="notification-badge">
           {{ obtenerSinLeerCount() }}
         </span>
@@ -22,6 +21,7 @@
           <button (click)="marcarTodasComoLeidas()" class="link-btn">Marcar leídas</button>
         </div>
         <div class="notifications-list">
+          <p *ngIf="!notificaciones.length" class="notifications-empty">No tienes notificaciones por ahora.</p>
           <div *ngFor="let notif of notificaciones" class="notification-item" [class.unread]="!notif.leida">
             <div class="notif-content">
               <p class="notif-title">{{ notif.titulo }}</p>
@@ -34,15 +34,15 @@
     </div>
 
     <div class="popover-wrapper">
-      <div class="user-profile-btn" (click)="toggleMenuPerfil($event)">
+      <button type="button" class="user-profile-btn" [attr.aria-expanded]="mostrarMenuPerfil" (click)="toggleMenuPerfil($event)">
         <div class="avatar-circle">
           {{ obtenerIniciales() }}
         </div>
         <div class="user-info">
           <span class="user-name">{{ usuarioActual?.nombre || 'Auditor General' }}</span>
-          <span class="user-role">{{ usuarioActual?.rol || 'Auditor' }} ▾</span>
+          <span class="user-role">{{ usuarioActual?.superadmin ? 'Superadministrador' : (usuarioActual?.rol || 'Auditor') }} ▾</span>
         </div>
-      </div>
+      </button>
 
       <div *ngIf="mostrarMenuPerfil" class="dropdown-panel chrome-profile-card" (click)="$event.stopPropagation()">
         
@@ -52,7 +52,7 @@
           </div>
           <p class="chrome-user-name">{{ usuarioActual?.nombre || 'Auditor General' }}</p>
           <p class="chrome-user-email">{{ usuarioActual?.email || 'auditor@gestock.com' }}</p>
-          <span class="chrome-role-tag">Rol: {{ usuarioActual?.rol || 'Auditor' }}</span>
+          <span class="chrome-role-tag">Rol: {{ usuarioActual?.superadmin ? 'Superadministrador' : (usuarioActual?.rol || 'Auditor') }}</span>
         </div>
 
         <div class="chrome-menu-section">

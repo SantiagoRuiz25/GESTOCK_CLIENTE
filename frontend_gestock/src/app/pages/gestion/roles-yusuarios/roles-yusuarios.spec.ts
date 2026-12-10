@@ -33,7 +33,7 @@ describe('RolesUsuariosComponent', () => {
   });
   it('registra con contraseña y rol y vuelve a consultar el listado', () => {
     component.abrirModalCrear();
-    component.nuevoUsuarioForm.setValue({nombre:'Nuevo',email:'nuevo@example.test',password:'Clave-123',rol:'Auditor'});
+    component.nuevoUsuarioForm.setValue({nombre:'Nuevo',email:'nuevo@example.test',password:'Clave-123',rol:'Auditor',empresa_id:0});
     component.guardarNuevoUsuario();
     const r = http.expectOne('/v1/usuarios');
     expect(r.request.method).toBe('POST');
@@ -61,7 +61,7 @@ describe('RolesUsuariosComponent', () => {
   });
   it('no declara éxito si el MID registra la cuenta habilitada', () => {
     component.abrirModalCrear();
-    component.nuevoUsuarioForm.setValue({nombre:'Nuevo',email:'nuevo@example.test',password:'Clave-123',rol:'Auditor'});
+    component.nuevoUsuarioForm.setValue({nombre:'Nuevo',email:'nuevo@example.test',password:'Clave-123',rol:'Auditor',empresa_id:0});
     component.guardarNuevoUsuario();
     http.expectOne('/v1/usuarios').flush({id:8,email:'nuevo@example.test',activo:true});
     expect(component.mensaje()).toBe('');

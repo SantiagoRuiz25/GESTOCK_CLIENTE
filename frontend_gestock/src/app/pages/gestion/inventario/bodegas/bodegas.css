@@ -12,8 +12,8 @@
 
 .bodegas-container {
   padding: 2.5rem;
-  background-color: #0b0f19;
-  color: #f1f5f9;
+  background-color: var(--gs-surface);
+  color: var(--gs-text);
   min-height: 100vh;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   box-sizing: border-box;
@@ -34,39 +34,39 @@
 .bodegas-header h2 {
   font-size: 2rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--gs-text);
   margin: 0 0 0.5rem 0;
   letter-spacing: -0.5px;
 }
 
 .text-subtitle {
-  color: #94a3b8;
+  color: var(--gs-text-tenue);
   font-size: 0.95rem;
   margin: 0;
   max-width: 650px;
 }
 
 .text-subtitle-sm {
-  color: #94a3b8;
+  color: var(--gs-text-tenue);
   font-size: 0.85rem;
   margin: 0;
 }
 
 .bodegas-count {
-  background: linear-gradient(135deg, #1e293b, #0f172a);
-  border: 1px solid #334155;
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border);
   padding: 0.6rem 1.25rem;
   border-radius: 30px;
   font-size: 0.9rem;
-  color: #38bdf8;
+  color: #53766a;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(77, 58, 38, 0.12);
   white-space: nowrap;
 }
 
 .btn-nueva {
-  background: linear-gradient(135deg, #2563eb, #09f7ff);
-  color: white;
+  background: linear-gradient(135deg, #a44528, #4e694c);
+  color: #fffdf8;
   border: none;
   padding: 0.75rem 1.25rem;
   border-radius: 12px;
@@ -75,14 +75,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+  box-shadow: 0 4px 15px rgba(77, 58, 38, 0.12);
   transition: all 0.25s ease;
   white-space: nowrap;
 }
 
 .btn-nueva:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6);
+  box-shadow: 0 6px 20px rgba(77, 58, 38, 0.12);
 }
 
 /* ==========================================================
@@ -95,22 +95,22 @@
 }
 
 .bodega-card {
-  background: linear-gradient(145deg, #1e293b, #131a28);
-  border: 1px solid #334155;
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border);
   border-radius: 20px;
   padding: 1.75rem;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 30px rgba(77, 58, 38, 0.12);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
 .bodega-card:hover {
-  border-color: #3b82f6;
+  border-color: #a44528;
   transform: translateY(-4px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 15px 35px rgba(77, 58, 38, 0.12), 0 0 20px rgba(77, 58, 38, 0.12);
 }
 
 .bodega-card.inactiva {
@@ -135,8 +135,8 @@
 
 .bodega-icon {
   font-size: 2.2rem;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: var(--gs-surface-hover);
+  border: 1px solid var(--gs-border);
   width: 55px;
   height: 55px;
   display: flex;
@@ -147,21 +147,21 @@
 }
 
 .bodega-card h3 {
-  color: #ffffff;
+  color: var(--gs-text);
   font-size: 1.15rem;
   margin: 0 0 4px 0;
   font-weight: 600;
 }
 
 .bodega-ciudad {
-  color: #94a3b8;
+  color: var(--gs-text-tenue);
   font-size: 0.85rem;
 }
 
 /* Divisor estético */
 .card-divider {
   border: none;
-  border-top: 1px solid #334155;
+  border-top: 1px solid var(--gs-border);
   margin: 1.25rem 0;
 }
 
@@ -181,18 +181,18 @@
 }
 
 .detail-row .label {
-  color: #94a3b8;
+  color: var(--gs-text-tenue);
 }
 
 .detail-row .value {
-  color: #e2e8f0;
+  color: var(--gs-text);
   font-weight: 500;
   text-align: right;
   word-break: break-word;
 }
 
 .text-muted {
-  color: #64748b;
+  color: var(--gs-text-tenue);
 }
 
 /* ==========================================================
@@ -210,16 +210,16 @@
   font-weight: 600;
   padding: 0.2rem 0.6rem;
   border-radius: 20px;
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(163, 61, 53, 0.15);
+  color: #a33d35;
+  border: 1px solid rgba(163, 61, 53, 0.22);
   text-transform: uppercase;
 }
 
 .badge-status.active {
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(78, 105, 76, 0.15);
+  color: #4e694c;
+  border: 1px solid rgba(78, 105, 76, 0.22);
 }
 
 /* Switch CSS personalizado estilo slider */
@@ -240,7 +240,7 @@
   position: absolute;
   cursor: pointer;
   top: 0; left: 0; right: 0; bottom: 0;
-  background-color: #334155;
+  background-color: var(--gs-surface-hover);
   transition: 0.3s;
   border-radius: 22px;
 }
@@ -258,7 +258,7 @@
 }
 
 input:checked + .slider {
-  background-color: #2563eb;
+  background-color: #a44528;
 }
 
 input:checked + .slider:before {
@@ -267,17 +267,17 @@ input:checked + .slider:before {
 
 /* Barra de progreso de ocupación */
 .capacidad-container {
-  background: #0f172a;
+  background: var(--gs-surface-hover);
   padding: 1rem;
   border-radius: 12px;
-  border: 1px solid #334155;
+  border: 1px solid var(--gs-border);
 }
 
 .capacidad-header {
   display: flex;
   justify-content: space-between;
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: var(--gs-text-tenue);
   margin-bottom: 8px;
   font-weight: 600;
 }
@@ -285,20 +285,20 @@ input:checked + .slider:before {
 .progress-bar-bg {
   width: 100%;
   height: 8px;
-  background: #1e293b;
+  background: var(--gs-surface-hover);
   border-radius: 4px;
   overflow: hidden;
 }
 
 .progress-bar-fill {
   height: 100%;
-  background: #38bdf8;
+  background: #53766a;
   border-radius: 4px;
   transition: width 0.6s ease;
 }
 
 .progress-bar-fill.high-capacity {
-  background: #ef4444;
+  background: #a33d35;
 }
 
 /* ==========================================================
@@ -308,7 +308,7 @@ input:checked + .slider:before {
   position: fixed;
   top: 0; left: 0;
   width: 100vw; height: 100vh;
-  background: rgba(7, 10, 18, 0.8);
+  background: rgba(37, 43, 34, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -320,15 +320,15 @@ input:checked + .slider:before {
 }
 
 .modal-content {
-  background: linear-gradient(145deg, #1e293b, #131a28);
-  border: 1px solid #334155;
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border);
   border-radius: 24px;
   padding: 2.5rem;
   width: 100%;
   max-width: 540px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 25px 60px rgba(77, 58, 38, 0.12);
   box-sizing: border-box;
 }
 
@@ -337,7 +337,7 @@ input:checked + .slider:before {
 }
 
 .modal-header h3, .modal-header-detalle h3 {
-  color: #ffffff;
+  color: var(--gs-text);
   font-size: 1.4rem;
   margin: 0 0 6px 0;
 }
@@ -347,14 +347,14 @@ input:checked + .slider:before {
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--gs-border);
   padding-bottom: 1rem;
 }
 
 .btn-cerrar-x {
-  background: #334155;
+  background: var(--gs-surface-hover);
   border: none;
-  color: #f1f5f9;
+  color: var(--gs-text);
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -368,7 +368,7 @@ input:checked + .slider:before {
 }
 
 .btn-cerrar-x:hover {
-  background: #ef4444;
+  background: #a33d35;
 }
 
 /* Formularios dentro del modal */
@@ -390,15 +390,15 @@ input:checked + .slider:before {
 }
 
 .form-label {
-  color: #cbd5e1;
+  color: var(--gs-text);
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 .dark-input {
-  background: #0f172a;
-  border: 1px solid #334155;
-  color: white;
+  background: var(--gs-field);
+  border: 1px solid var(--gs-border);
+  color: var(--gs-text);
   padding: 0.8rem 1rem;
   border-radius: 12px;
   outline: none;
@@ -409,9 +409,9 @@ input:checked + .slider:before {
 }
 
 .dark-input:focus {
-  border-color: #3b82f6;
-  background: #131a28;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  border-color: #a44528;
+  background: var(--gs-field);
+  box-shadow: 0 0 0 3px rgba(77, 58, 38, 0.12);
 }
 
 .modal-actions {
@@ -423,8 +423,8 @@ input:checked + .slider:before {
 }
 
 .btn-cancelar {
-  background: #334155;
-  color: #f1f5f9;
+  background: var(--gs-surface-hover);
+  color: var(--gs-text);
   border: none;
   padding: 0.75rem 1.4rem;
   border-radius: 12px;
@@ -434,24 +434,24 @@ input:checked + .slider:before {
 }
 
 .btn-cancelar:hover {
-  background: #475569;
+  background: var(--gs-surface);
 }
 
 .btn-crear {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: white;
+  background: linear-gradient(135deg, #a44528, #a44528);
+  color: #fffdf8;
   border: none;
   padding: 0.75rem 1.6rem;
   border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+  box-shadow: 0 4px 15px rgba(77, 58, 38, 0.12);
   transition: all 0.25s ease;
 }
 
 .btn-crear:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6);
+  box-shadow: 0 6px 20px rgba(77, 58, 38, 0.12);
 }
 
 .w-100 {
@@ -464,9 +464,9 @@ input:checked + .slider:before {
 .table-container-wrapper {
   max-height: 350px;
   overflow-y: auto;
-  border: 1px solid #334155;
+  border: 1px solid var(--gs-border);
   border-radius: 14px;
-  background: #0f172a;
+  background: var(--gs-surface-hover);
 }
 
 .productos-table {
@@ -477,8 +477,8 @@ input:checked + .slider:before {
 }
 
 .productos-table th {
-  background: #131a28;
-  color: #94a3b8;
+  background: var(--gs-surface-hover);
+  color: var(--gs-text-tenue);
   padding: 1rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -487,23 +487,23 @@ input:checked + .slider:before {
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--gs-border);
 }
 
 .productos-table td {
   padding: 1rem;
-  border-bottom: 1px solid #334155;
-  color: #cbd5e1;
+  border-bottom: 1px solid var(--gs-border);
+  color: var(--gs-text);
 }
 
 .productos-table tbody tr:hover {
-  background: rgba(51, 65, 85, 0.3);
+  background: rgba(143, 119, 87, 0.14);
 }
 
 .badge-categoria {
-  background: #1e293b;
-  color: #38bdf8;
-  border: 1px solid #334155;
+  background: var(--gs-surface-hover);
+  color: #53766a;
+  border: 1px solid var(--gs-border);
   padding: 0.25rem 0.6rem;
   border-radius: 8px;
   font-size: 0.8rem;
@@ -512,7 +512,7 @@ input:checked + .slider:before {
 .empty-state-row {
   text-align: center;
   padding: 3rem !important;
-  color: #64748b !important;
+  color: var(--gs-text-tenue) !important;
 }
 
 
@@ -565,11 +565,11 @@ input:checked + .slider:before {
 
   .productos-table tr {
     display: block;
-    background: #131a28;
+    background: var(--gs-surface-hover);
     margin-bottom: 0.75rem;
     border-radius: 12px;
     padding: 0.75rem;
-    border: 1px solid #334155;
+    border: 1px solid var(--gs-border);
   }
 
   .productos-table td {
@@ -578,7 +578,7 @@ input:checked + .slider:before {
     align-items: center;
     padding: 0.5rem;
     text-align: right;
-    border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+    border-bottom: 1px solid rgba(132, 110, 80, 0.35);
   }
 
   .productos-table td:last-child {
@@ -589,7 +589,7 @@ input:checked + .slider:before {
   .productos-table td::before {
     content: attr(data-label);
     font-weight: 600;
-    color: #94a3b8;
+    color: var(--gs-text-tenue);
     text-align: left;
     font-size: 0.8rem;
     text-transform: uppercase;

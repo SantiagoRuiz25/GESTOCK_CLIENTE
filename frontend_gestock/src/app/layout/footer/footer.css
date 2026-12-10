@@ -1,18 +1,2 @@
-.app-footer {
-  width: 100%;
-  height: 100%;
-  background-color: #0b0f19;
-  border-top: 1px solid #334155;
-  box-sizing: border-box;
-  color: #f1f5f9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.footer-copy {
-  color: #64748b;
-  font-size: 10px;
-  letter-spacing: 0.02em;
-  text-align: center;
-}
+.app-footer{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:0 8px;color:var(--gs-text-tenue);}
+.footer-copy{font-size:10px;text-align:center;line-height:1.3;letter-spacing:.2px;}

@@ -4,6 +4,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { finalize } from 'rxjs';
 
 import { InventarioService } from '../../../../core/services/inventario.service';
+import { AuthService } from '../../../../services/auth';
 import { ToastService } from '../../../../core/services/toast.service';
 
 function productoVacio() {
@@ -28,7 +29,17 @@ export class RegistrarProductosComponent implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly producto = signal(productoVacio());
-  readonly categorias = this.inventario.categorias;
+  readonly categorias = computed(()=>this.inventario.categoriasParaBodega(this.producto().bodega));
+  readonly auth=inject(AuthService);
+  nuevaCategoria='';
+  readonly creandoCategoria=signal(false);
+  guardarCategoria(){
+    const nombre=this.nuevaCategoria.trim();if(!nombre||this.creandoCategoria())return;
+    this.creandoCategoria.set(true);
+    this.inventario.crearCategoria(nombre,this.producto().bodega).pipe(finalize(()=>this.creandoCategoria.set(false))).subscribe({
+    next:()=>{this.nuevaCategoria='';this.producto.update(p=>({...p,categoria:nombre}));this.toast.exito('Categoría creada.');},
+    error:e=>this.toast.errorDesdeApi(e,'No se pudo crear la categoría.')});
+  }
   readonly bodegasDisponibles = computed(() => this.inventario.bodegas().filter((bodega) => bodega.activa));
   readonly cargandoCategorias = signal(true);
   readonly errorCategorias = signal(false);

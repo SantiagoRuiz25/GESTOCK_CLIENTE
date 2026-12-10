@@ -1,69 +1,29 @@
-/* Layout Principal Gestock Pro */
+/* Espacio de trabajo: identidad compartida con el sitio público. */
 .sofia-layout {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  grid-template-rows: 64px 1fr 40px;
-  grid-template-areas:
-    "sidebar header"
-    "sidebar content"
-    "sidebar footer";
-  height: 100vh;
-  background-color: #070a12;
-  color: #f8fafc;
-  overflow: hidden; /* Evita scroll general en la ventana */
+  --gs-bg: #f6f1e8; --gs-bg-elevado: #fbf8f2; --gs-surface: #fffdf8;
+  --gs-surface-hover: #f0e8db; --gs-field: #faf7f0;
+  --gs-border: #ded4c4; --gs-border-sutil: #e9e0d3;
+  --gs-text: #292d26; --gs-text-suave: #504f44; --gs-text-tenue: #6d6457;
+  --gs-text-invertido: #fffdf8; --gs-primary: #a44528; --gs-primary-fuerte: #81351f;
+  --gs-primary-suave: #f5e4d9; --gs-accent: #4e694c;
+  --gs-exito: #386044; --gs-exito-suave: #e4eee2;
+  --gs-error: #a33d35; --gs-error-suave: #f8e3df;
+  --gs-aviso: #8a5918; --gs-aviso-suave: #f7ead0;
+  --gs-info: #506d63; --gs-info-suave: #e5eeea;
+  --gs-sombra-sm: 0 2px 6px #41321f0a;
+  --gs-sombra-md: 0 8px 22px #41321f0d;
+  --gs-sombra-lg: 0 16px 42px #41321f20;
+  display: grid; grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-rows: 72px minmax(0,1fr) 34px;
+  grid-template-areas: "sidebar header" "sidebar content" "sidebar footer";
+  height: 100vh; height: 100dvh; overflow: hidden;
+  background: var(--gs-bg); color: var(--gs-text);
+  font-family: var(--gs-font); color-scheme: light;
 }
-
-/* 1. Sidebar fijo */
-.sidebar-wrapper {
-  grid-area: sidebar;
-  height: 100%;
-  background-color: #0d121d;
-  overflow: hidden;
-}
-
-/* 2. Header fijo arriba (CORREGIDO: Desbloquea elementos flotantes y menús) */
-.header-container {
-  grid-area: header;
-  height: 100%;
-  overflow: visible !important; /* Permite que el desplegable del perfil sobresalga */
-  position: relative;
-  z-index: 1000; /* Hace que el menú quede por encima de las tarjetas y la tabla */
-}
-
-/* 3. Única zona con scroll (Aquí es donde se mueven las tarjetas y tablas) */
-.content-container {
-  grid-area: content;
-  overflow-y: auto;
-  overflow-x: hidden; /* Evita que un elemento ancho genere scroll horizontal */
-  padding: 32px;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0; /* Permite que el contenido se reduzca en vez de forzar el ancho del grid */
-}
-
-/* 4. Footer fijo abajo */
-.footer-container {
-  grid-area: footer;
-  background-color: #060910;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Responsivo: el sidebar se colapsa a modo ícono */
-@media (max-width: 768px) {
-  .sofia-layout {
-    grid-template-columns: 65px 1fr;
-  }
-
-  .content-container {
-    padding: 20px;
-  }
-}
-
-/* Responsivo: pantallas muy angostas */
-@media (max-width: 480px) {
-  .content-container {
-    padding: 14px;
-  }
-}
+.sidebar-wrapper { grid-area: sidebar; overflow: hidden; min-height: 0; background:#303c30; }
+.sidebar-content {height:100%;}
+.header-container { grid-area: header; min-width:0; position: relative; z-index: 100; }
+.content-container { grid-area: content; overflow:auto; padding: clamp(18px, 2.8vw, 42px); min-width:0; min-height:0; background:var(--gs-bg); scrollbar-color:#c8bba8 transparent; }
+.footer-container { grid-area:footer; display:flex; align-items:center; justify-content:center; background:var(--gs-bg-elevado); border-top:1px solid var(--gs-border); }
+@media(max-width: 900px){.sofia-layout{grid-template-columns:66px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr) 34px;}}
+@media(max-width: 480px){.content-container{padding:12px;}.sofia-layout{grid-template-columns:54px minmax(0,1fr);}}

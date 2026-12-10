@@ -51,7 +51,8 @@
           </div>
         </div>
 
-        <button type="submit" class="apple-btn-primary">
+        @if(error){<p role="alert">{{error}}</p>}
+        <button type="submit" class="apple-btn-primary" [disabled]="guardando">
           <span>Programar Mantenimiento</span>
           <span class="btn-arrow">&rarr;</span>
         </button>
@@ -77,6 +78,7 @@
             </tr>
           </thead>
           <tbody>
+            @if(!programaciones.length){<tr><td colspan="5">No hay mantenimientos programados.</td></tr>}
             <tr *ngFor="let item of programaciones" class="table-row">
               <td class="col-id">#{{ item.id }}</td>
               <td class="col-equipo">{{ item.equipo }}</td>

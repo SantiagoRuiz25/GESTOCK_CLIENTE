@@ -48,6 +48,7 @@ export interface ProductoUpdate {
 }
 
 export interface Bodega {
+  empresaId?:number|null;
   id: number;
   nombre: string;
   codigo: string;

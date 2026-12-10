@@ -1,0 +1,38 @@
+<div class="onboard">
+ <aside class="intro"><a routerLink="/" class="logo"><span>g.</span><strong>gestock.</strong></a><div><small>COMIENZA A ORGANIZAR TU NEGOCIO</small><h1>Tu empresa, <em>tu espacio de trabajo.</em></h1><p>Configura tu organización, crea tu cuenta administradora y verifica tu correo para comenzar a gestionar tu inventario.</p><ul><li>✓ Inventarios independientes</li><li>✓ Control de bodegas y movimientos</li><li>✓ Correo verificado al registrarte</li></ul></div><span class="foot">GESTOCK · Gestión de inventarios</span></aside>
+ <main class="onboard-main"><section class="formulario" aria-labelledby="titulo-registro">
+  <div class="kicker">REGISTRO EMPRESARIAL</div>
+  <h2 id="titulo-registro">Crear cuenta</h2><p>Completa los datos de tu empresa y de la persona administradora. Luego verifica tu correo.</p>
+  <div class="pasos"><span class="activo">1. Datos y cuenta</span><span>2. Verificar correo</span><span>3. Acceder</span></div>
+  <form [formGroup]="form" (ngSubmit)="registrar()">
+   <h3>01 / DATOS DE LA EMPRESA</h3>
+   <div class="campos">
+    <label>Razón social *<input formControlName="razon_social" placeholder="Ej. Distribuidora Roble S.A.S." autocomplete="organization"><small>Nombre legal o registrado.</small></label>
+    <label>Nombre comercial *<input formControlName="empresa" placeholder="Ej. El Roble"><small>Así aparecerá en GESTOCK.</small></label>
+    <label>NIT (opcional)<input formControlName="nit" placeholder="901234567-8"></label>
+    <label>Matrícula mercantil (opcional)<input formControlName="matricula_mercantil" placeholder="Número de registro"></label>
+    <label class="full">Domicilio *<input formControlName="domicilio" placeholder="Dirección física" autocomplete="street-address"></label>
+    <label>Ciudad *<input formControlName="ciudad" autocomplete="address-level2" placeholder="Ej. Yopal"></label>
+    <label>Departamento *<input formControlName="departamento" autocomplete="address-level1" placeholder="Ej. Casanare"></label>
+    <label>Representante legal *<input formControlName="representante_legal" placeholder="Nombre completo"></label>
+    <label>Teléfono (opcional)<input formControlName="telefono" type="tel" autocomplete="tel" placeholder="+57"></label>
+    <label>Correo de contacto (opcional)<input formControlName="correo_contacto" type="email" placeholder="contacto@empresa.com"><small>Si lo dejas vacío, usaremos tu correo de acceso.</small></label>
+    <label>Correo para temas de datos (opcional)<input formControlName="correo_datos" type="email" placeholder="privacidad@empresa.com"><small>Por defecto, el correo de contacto.</small></label>
+    <label class="full">Sitio web (opcional)<input formControlName="sitio_web" type="url" placeholder="https://"></label>
+    <label>Moneda<select formControlName="moneda"><option value="COP">COP - Peso colombiano</option><option value="USD">USD - Dólar</option><option value="EUR">EUR - Euro</option></select></label>
+    <label>Formato de fecha<select formControlName="formato_fecha"><option>DD/MM/YYYY</option><option>YYYY-MM-DD</option><option>MM/DD/YYYY</option></select></label>
+   </div>
+   <h3>02 / PERSONA ADMINISTRADORA</h3>
+   <div class="campos">
+    <label>Tu nombre completo *<input formControlName="nombre" autocomplete="name" placeholder="Nombre completo"></label>
+    <label>Correo electrónico *<input formControlName="email" type="email" autocomplete="email" placeholder="usuario@empresa.com"><app-validacion-correo [correo]="form.controls.email.value" [mostrar]="form.controls.email.dirty||form.controls.email.touched"/></label>
+    <label class="full">Contraseña nueva *<div class="clave-wrap"><input formControlName="password" [type]="mostrarClave?'text':'password'" autocomplete="new-password" placeholder="Mínimo 8 caracteres"><button type="button" (click)="mostrarClave=!mostrarClave">{{mostrarClave?'Ocultar':'Mostrar'}}</button></div><app-requisitos-clave [clave]="form.controls.password.value"/></label>
+    <label class="full">Confirmar contraseña *<input formControlName="confirmacion" type="password" autocomplete="new-password" placeholder="Repite la contraseña">@if(form.controls.confirmacion.dirty&&form.controls.confirmacion.value!==form.controls.password.value){<small class="error">Las contraseñas no coinciden.</small>}</label>
+   </div>
+   <div class="aviso">Al crear la cuenta recibirás un código de seis dígitos para activar tu acceso. Una vez verificado, ingresa con tu correo y contraseña.</div>
+   @if(error()){<p class="error" role="alert">{{error()}}</p>}
+   <button class="guardar" type="submit" [disabled]="cargando()">{{cargando()?'Creando cuenta…':'Continuar: verificar correo →'}}</button>
+  </form>
+  <div class="alternativas"><span>¿Ya tienes cuenta? <a routerLink="/auth/login">Iniciar sesión</a></span><a routerLink="/">Volver al inicio</a></div>
+ </section></main>
+</div>

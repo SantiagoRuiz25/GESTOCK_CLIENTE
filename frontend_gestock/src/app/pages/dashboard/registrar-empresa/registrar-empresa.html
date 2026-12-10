@@ -1,60 +1,35 @@
-  <div class="modal-backdrop" *ngIf="mostrarModalCrear">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3>Registrar Nueva Empresa</h3>
-        <button type="button" class="close-btn" (click)="cerrarModalCrear()">&times;</button>
+<div class="onboard">
+  <aside class="intro"><div class="logo"><span>g.</span> <strong>gestock.</strong></div><div><small>TU ESPACIO DE TRABAJO</small><h1>Construye un inventario <em>bien organizado.</em></h1><p>Configura la identidad de tu empresa para empezar a administrar tus bodegas, productos y equipo de trabajo.</p><ul><li>✓ Datos separados por empresa</li><li>✓ Control de inventario y trazabilidad</li><li>✓ Permisos para tu equipo</li></ul></div><span class="foot">GESTOCK · Gestión de inventarios</span></aside>
+  <main class="onboard-main"><section class="formulario" aria-labelledby="titulo-empresa">
+    <div class="kicker">PRIMEROS PASOS · CONFIGURACIÓN EMPRESARIAL</div>
+    <h2 id="titulo-empresa">{{esPropietario ? 'Registrar empresa' : 'Configura tu empresa'}}</h2>
+    <p>Completa los datos de tu organización. Tu cuenta ya está autenticada.</p>
+    @if(!esPropietario){<div class="pasos"><span>✓ Cuenta verificada</span><span>2. Datos de la empresa</span><span>3. Panel de trabajo</span></div>}
+    @if(isLoading()&&!listo()){<p>Cargando…</p>}
+    <form [formGroup]="nuevaEmpresaForm" (ngSubmit)="crearNuevaEmpresa()">
+      <h3>01 / IDENTIDAD DE LA EMPRESA</h3>
+      <div class="campos">
+        <label>Razón social *<input formControlName="razon_social" placeholder="Ej. Distribuidora Roble S.A.S."><small>Nombre legal o registrado.</small></label>
+        <label>Nombre comercial *<input formControlName="nombre" placeholder="Ej. El Roble"><small>Así aparecerá en GESTOCK.</small></label>
+        <label>NIT (opcional)<input formControlName="nit" placeholder="901234567-8"></label>
+        <label>Matrícula mercantil (opcional)<input formControlName="matricula_mercantil" placeholder="Número de registro"></label>
+        <label class="full">Domicilio *<input formControlName="domicilio" placeholder="Dirección de la empresa"></label>
+        <label>Ciudad *<input formControlName="ciudad" placeholder="Ej. Yopal"></label>
+        <label>Departamento *<input formControlName="departamento" placeholder="Ej. Casanare"></label>
+        <label>Representante legal *<input formControlName="representante_legal" placeholder="Nombre completo"></label>
+        <label>Teléfono (opcional)<input type="tel" formControlName="telefono" placeholder="+57"></label>
+        <label>Correo de contacto *<input type="email" formControlName="email"></label>
+        <label>Correo para temas de datos *<input type="email" formControlName="correo_datos"></label>
+        <label class="full">Sitio web (opcional)<input type="url" formControlName="sitio_web" placeholder="https://"></label>
       </div>
-
-      <form [formGroup]="nuevaEmpresaForm" (ngSubmit)="crearNuevaEmpresa()">
-        <p class="empresas-subtitle" style="margin-bottom: 1.25rem;">Configure los datos iniciales de su organización para acceder al sistema Gestock.</p>
-
-        <div class="form-group">
-          <label for="nombre">Nombre de la Empresa</label>
-          <input 
-            id="nombre" 
-            type="text" 
-            formControlName="nombre" 
-            placeholder="Ej. Mi Empresa SAS" 
-          />
-          <div *ngIf="nuevaEmpresaForm.get('nombre')?.invalid && nuevaEmpresaForm.get('nombre')?.touched" class="error-text" style="color: #f87171; font-size: 0.75rem; margin-top: 0.25rem;">
-            El nombre es obligatorio.
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="email">Email de contacto</label>
-          <input 
-            id="email" 
-            type="email" 
-            formControlName="email" 
-            placeholder="contacto@empresa.com" 
-          />
-          <div *ngIf="nuevaEmpresaForm.get('email')?.invalid && nuevaEmpresaForm.get('email')?.touched" class="error-text" style="color: #f87171; font-size: 0.75rem; margin-top: 0.25rem;">
-            Ingrese un correo electrónico válido.
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="moneda">Moneda</label>
-          <select id="moneda" formControlName="moneda">
-            <option value="USD - Dólar">USD - Dólar</option>
-            <option value="COP - Peso Colombiano">COP - Peso Colombiano</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="formatoFecha">Formato de Fecha</label>
-          <select id="formatoFecha" formControlName="formatoFecha">
-            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-          </select>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn-secondary" (click)="cerrarModalCrear()">Cancelar</button>
-          <button type="submit" class="btn-primary" [disabled]="nuevaEmpresaForm.invalid">Crear Empresa →</button>
-        </div>
-      </form>
-    </div>
-  </div>
+      <h3>02 / PREFERENCIAS DE OPERACIÓN</h3>
+      <div class="campos"><label>Moneda<select formControlName="moneda"><option>COP - Peso Colombiano</option><option>USD - Dólar</option><option>EUR - Euro</option></select></label>
+      <label>Formato de fecha<select formControlName="formatoFecha"><option>DD/MM/YYYY</option><option>YYYY-MM-DD</option><option>MM/DD/YYYY</option></select></label></div>
+      @if(!esPropietario){<h3>03 / PERSONA ADMINISTRADORA</h3><div class="cuenta"><strong>{{usuario?.nombre}}</strong><span>{{usuario?.email}}</span><small>Esta cuenta gestiona únicamente su empresa.</small></div>}
+      @if(nuevaEmpresaForm.invalid && nuevaEmpresaForm.touched){<p class="error">Completa los campos obligatorios con datos válidos.</p>}
+      @if(errorMessage()){<p class="error" role="alert">{{errorMessage()}}</p>}
+      <button class="guardar" type="submit" [disabled]="isLoading() || !listo()">{{isLoading()?'Guardando…':'Guardar empresa y continuar →'}}</button>
+      <div class="acciones">@if(esPropietario || usuario?.empresa_configurada){<button type="button" (click)="cerrarModalCrear()">Volver al panel</button>}<button type="button" (click)="salir()">Cerrar sesión</button></div>
+    </form>
+  </section></main>
+</div>
